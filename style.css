@@ -515,7 +515,9 @@ button {
     margin-top: 18px;
 }
 
-/* 장기자랑 일정 */
+/* ==========================================
+   장기자랑 일정
+========================================== */
 
 .schedule-grid {
     display: grid;
@@ -682,7 +684,188 @@ body.performance-admin-mode .schedule-card li[data-performance]:hover {
     pointer-events: none;
 }
 
-/* 푸터 */
+/* ==========================================
+   전체 공지 - NEWS STYLE
+========================================== */
+
+.notice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* 뉴스 기사형 공지 카드 */
+
+.notice-card {
+    position: relative;
+    padding: 25px 28px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    transition: .2s;
+}
+
+.notice-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.notice-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.notice-category {
+    font: 10px 'DM Mono', monospace;
+    letter-spacing: 1.3px;
+    color: var(--accentdark);
+    font-weight: 500;
+}
+
+.notice-number {
+    font: 10px 'DM Mono', monospace;
+    color: var(--muted);
+}
+
+.notice-card h3 {
+    margin: 0 0 10px;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+    line-height: 1.5;
+}
+
+.notice-description {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+/* 공지 세부 정보 */
+
+.notice-detail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 15px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+}
+
+.notice-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 120px;
+}
+
+.notice-detail-label {
+    font: 9px 'DM Mono', monospace;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+
+.notice-detail-item strong {
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* 먹거리 목록 */
+
+.notice-foods,
+.notice-games {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 13px;
+}
+
+.notice-foods span {
+    padding: 6px 11px;
+    background: var(--surface2);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* E-Sports 종목 */
+
+.notice-games span {
+    padding: 7px 11px;
+    background: var(--hero);
+    color: #f5f0e5;
+    font: 9px 'DM Mono', monospace;
+    letter-spacing: .3px;
+}
+
+/* 보물찾기 안내 */
+
+.notice-treasure {
+    margin-top: 20px;
+    padding: 17px 19px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+}
+
+.notice-treasure-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.treasure-label {
+    font: 10px 'DM Mono', monospace;
+    letter-spacing: 1px;
+    color: var(--accentdark);
+    font-weight: 700;
+}
+
+.treasure-time {
+    font: 700 12px Outfit, sans-serif;
+    color: var(--accentdark);
+}
+
+.notice-treasure h4 {
+    margin: 11px 0 6px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -.4px;
+}
+
+.notice-treasure p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.notice-treasure p strong {
+    color: var(--accentdark);
+    font-weight: 800;
+}
+
+/* 공지 다크모드 */
+
+body.dark .notice-games span {
+    background: var(--hero);
+    color: var(--ink);
+}
+
+body.dark .notice-foods span {
+    background: var(--surface2);
+    color: var(--ink);
+}
+
+/* ==========================================
+   푸터
+========================================== */
 
 footer {
     display: flex;
@@ -694,7 +877,9 @@ footer {
     letter-spacing: 1px;
 }
 
-/* 관리자 로그인 버튼 */
+/* ==========================================
+   관리자 로그인 버튼
+========================================== */
 
 .performance-admin-button {
     display: block;
@@ -724,7 +909,9 @@ footer {
     opacity: 1;
 }
 
-/* 로그인 모달 */
+/* ==========================================
+   로그인 모달
+========================================== */
 
 .modal-backdrop {
     position: fixed;
@@ -857,9 +1044,12 @@ footer {
     color: var(--muted);
 }
 
-/* 태블릿 반응형 */
+/* ==========================================
+   태블릿 반응형
+========================================== */
 
 @media(max-width:800px) {
+
     .site-shell {
         padding: 0 22px;
     }
@@ -879,11 +1069,22 @@ footer {
     .filter-group {
         width: 100%;
     }
+
+    .notice-card {
+        padding: 22px;
+    }
+
+    .notice-detail {
+        gap: 15px;
+    }
 }
 
-/* 모바일 반응형 */
+/* ==========================================
+   모바일 반응형
+========================================== */
 
 @media(max-width:560px) {
+
     .site-shell {
         padding: 0 16px;
     }
@@ -996,5 +1197,62 @@ footer {
         margin-bottom: 10px;
         padding: 6px 9px;
         font-size: 9px;
+    }
+
+    /* 공지사항 모바일 */
+
+    .notice-list {
+        gap: 13px;
+    }
+
+    .notice-card {
+        padding: 19px 16px;
+    }
+
+    .notice-card h3 {
+        font-size: 16px;
+    }
+
+    .notice-description {
+        font-size: 11px;
+        line-height: 1.8;
+    }
+
+    .notice-detail {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px 10px;
+        padding: 13px;
+    }
+
+    .notice-detail-item {
+        min-width: 0;
+    }
+
+    .notice-detail-item strong {
+        font-size: 11px;
+    }
+
+    .notice-foods,
+    .notice-games {
+        gap: 6px;
+    }
+
+    .notice-foods span {
+        padding: 6px 9px;
+        font-size: 10px;
+    }
+
+    .notice-games span {
+        font-size: 8px;
+        padding: 7px 8px;
+    }
+
+    .notice-treasure {
+        padding: 14px;
+    }
+
+    .notice-treasure h4 {
+        font-size: 14px;
     }
 }
