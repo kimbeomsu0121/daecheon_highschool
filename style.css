@@ -521,7 +521,7 @@ button {
     border: 1px solid var(--line);
 }
 
-.schedule-card.featured {
+.schedule-card {
     border-top: 3px solid var(--accent);
 }
 
