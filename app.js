@@ -265,7 +265,7 @@ function init() {
     $("#themeToggle").onclick = () => {
         const d = document.body.classList.toggle("dark");
 
-        $("#themeToggle").textContent = d ? "🔆" : "☾";
+        $("#themeToggle").textContent = d ? "☼" : "☾";
 
         localStorage.setItem(
             "daechon-bigstar-theme",
