@@ -565,49 +565,83 @@ button {
 .schedule-card li[data-performance] {
     position: relative;
     flex-wrap: wrap;
-    transition: background .18s, border-color .18s;
+    transition: background .2s, border-color .2s, box-shadow .2s;
 }
 
-/* 현재 진행 중 - 에메랄드 */
+/* 현재 진행 중 - 소프트 에메랄드 */
 
 .schedule-card li.is-current-performance {
-    background: #173D35 !important;
-    border-top-color: #65E6B2 !important;
-    border-left: 3px solid #65E6B2;
+    background: rgba(101, 190, 151, 0.13) !important;
+    border-top-color: #75BFA0 !important;
+    border-left: 3px solid #75BFA0;
     padding-left: 10px;
-    box-shadow: 0 0 12px rgba(101, 230, 178, 0.12);
+    box-shadow: inset 0 0 18px rgba(101, 190, 151, 0.04);
 }
 
 .schedule-card li.is-current-performance,
 .schedule-card li.is-current-performance span {
-    color: #D7F8EA;
+    color: #4C9475;
 }
 
 .schedule-card li.is-current-performance .performance-state-label {
-    background: #65E6B2;
-    color: #173D35;
+    background: #D5EEE2;
+    color: #39785A;
 }
 
-/* 다음 무대 - 라벤더 */
+/* 다음 무대 - 소프트 라벤더 */
 
 .schedule-card li.is-next-performance {
-    background: #292B3D !important;
-    border-top-color: #A9B8FF !important;
-    border-left: 3px solid #A9B8FF;
+    background: rgba(163, 164, 219, 0.13) !important;
+    border-top-color: #A9A9D8 !important;
+    border-left: 3px solid #A9A9D8;
     padding-left: 10px;
 }
 
 .schedule-card li.is-next-performance,
 .schedule-card li.is-next-performance span {
-    color: #E0E4FF;
+    color: #7779AC;
 }
 
 .schedule-card li.is-next-performance .performance-state-label {
-    background: #A9B8FF;
-    color: #292B3D;
+    background: #E4E3F5;
+    color: #686A9E;
 }
 
-/* 공연 상태 라벨 공통 */
+/* 다크모드 보정 */
+
+body.dark .schedule-card li.is-current-performance {
+    background: rgba(117, 191, 160, 0.12) !important;
+    border-top-color: #82C9A9 !important;
+    border-left-color: #82C9A9;
+}
+
+body.dark .schedule-card li.is-current-performance,
+body.dark .schedule-card li.is-current-performance span {
+    color: #A9DCC3;
+}
+
+body.dark .schedule-card li.is-current-performance .performance-state-label {
+    background: rgba(130, 201, 169, 0.22);
+    color: #B9E8D0;
+}
+
+body.dark .schedule-card li.is-next-performance {
+    background: rgba(169, 169, 216, 0.12) !important;
+    border-top-color: #B5B5E6 !important;
+    border-left-color: #B5B5E6;
+}
+
+body.dark .schedule-card li.is-next-performance,
+body.dark .schedule-card li.is-next-performance span {
+    color: #C4C4ED;
+}
+
+body.dark .schedule-card li.is-next-performance .performance-state-label {
+    background: rgba(181, 181, 230, 0.2);
+    color: #D0D0F3;
+}
+
+/* 상태 라벨 공통 */
 
 .schedule-card li .performance-state-label {
     margin-left: auto;
@@ -616,6 +650,8 @@ button {
     font: 700 10px 'Noto Sans KR', sans-serif;
     white-space: nowrap;
 }
+
+/* 관리자 모드 */
 
 body.performance-admin-mode .schedule-card li[data-performance] {
     cursor: pointer;
