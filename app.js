@@ -1,3 +1,4 @@
+
 /* ==========================================
    제26회 대천고 큰별제
    Supabase 실시간 혼잡도 시스템
@@ -60,7 +61,8 @@ const state = {
     search: "",
     booth: null,
     password: "",
-    statuses: {}
+    statuses: {},
+    updatedAt: {}
 };
 
 const $ = selector => document.querySelector(selector);
@@ -74,7 +76,26 @@ const esc = value => String(value).replace(/[&<>"']/g, char => ({
     "'": "&#39;"
 }[char]));
 
-// 5. 부스 목록 렌더링
+// 5. 업데이트 시간 한국 시간 변환
+function formatUpdatedAt(value) {
+    if (!value) return "기록 없음";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "기록 없음";
+    }
+
+    return date.toLocaleString("ko-KR", {
+        timeZone: "Asia/Seoul",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+    });
+}
+
+// 6. 부스 목록 렌더링
 function render() {
     const statuses = state.statuses;
     const query = state.search.trim().toLowerCase();
@@ -102,6 +123,7 @@ function render() {
 
     $("#boothGrid").innerHTML = list.map(booth => {
         const status = statuses[booth.id];
+        const updatedText = formatUpdatedAt(state.updatedAt[booth.id]);
 
         const cls =
             status === "여유" ? "relaxed" :
@@ -119,13 +141,22 @@ function render() {
                         ${esc(booth.category)}
                     </span>
                 </div>
+
                 <h3>${esc(booth.name)}</h3>
+
                 <p class="club-name">${esc(booth.club)}</p>
+
+                <p class="updated-time">
+                    <span>마지막 업데이트</span>
+                    <span>${esc(updatedText)}</span>
+                </p>
+
                 <div class="card-bottom">
                     <span class="crowd-status">
                         <i class="dot ${cls}"></i>
                         ${esc(status || "정보 없음")}
                     </span>
+
                     <button class="login-link" data-login="${booth.id}">
                         로그인 ↗
                     </button>
@@ -135,37 +166,48 @@ function render() {
     }).join("");
 }
 
-// 6. 필터 활성화
+// 7. 필터 활성화
 function chips(selector, value) {
     $(selector).querySelectorAll(".chip").forEach(button => {
         button.classList.toggle("active", button.dataset.value === value);
     });
 }
 
-// 7. 서버에서 혼잡도 불러오기
+// 8. 서버에서 혼잡도 및 업데이트 시간 불러오기
 async function loadStatuses() {
     const { data, error } = await supabaseClient
         .from("booth_status")
-        .select("booth_id, status");
+        .select("booth_id, status, updated_at");
 
     if (error) {
         console.error("혼잡도 불러오기 실패:", error);
+
         $("#boothGrid").innerHTML =
             '<p class="status-note">혼잡도 정보를 불러오지 못했습니다. 새로고침해 주세요.</p>';
+
         return;
     }
 
     const statuses = {};
+    const updatedAt = {};
 
     data.forEach(row => {
-        if (row.status) statuses[row.booth_id] = row.status;
+        if (row.status) {
+            statuses[row.booth_id] = row.status;
+        }
+
+        if (row.updated_at) {
+            updatedAt[row.booth_id] = row.updated_at;
+        }
     });
 
     state.statuses = statuses;
+    state.updatedAt = updatedAt;
+
     render();
 }
 
-// 8. 실시간 구독
+// 9. 실시간 구독
 function subscribeRealtime() {
     supabaseClient
         .channel("booth-status-realtime")
@@ -180,11 +222,16 @@ function subscribeRealtime() {
                 const row = payload.new;
 
                 if (row && row.booth_id) {
+                    if (row.updated_at) {
+                        state.updatedAt[row.booth_id] = row.updated_at;
+                    }
+
                     if (row.status) {
                         state.statuses[row.booth_id] = row.status;
                     } else {
                         delete state.statuses[row.booth_id];
                     }
+
                     render();
                 }
             }
@@ -194,7 +241,7 @@ function subscribeRealtime() {
         });
 }
 
-// 9. 모달 닫기
+// 10. 모달 닫기
 function closeModal() {
     $("#loginModal").hidden = true;
     $("#loginForm").hidden = false;
@@ -207,11 +254,12 @@ function closeModal() {
     state.password = "";
 }
 
-// 10. 혼잡도 서버 저장
+// 11. 혼잡도 서버 저장
 async function updateStatus(status, button) {
     if (!state.booth || !state.password) return;
 
     const originalText = button.textContent;
+
     button.disabled = true;
     button.textContent = "저장 중...";
     $("#saveMessage").textContent = "서버에 저장하고 있습니다.";
@@ -229,17 +277,24 @@ async function updateStatus(status, button) {
         );
 
         if (error) throw error;
+
         if (!data || data.success !== true) {
             throw new Error("서버 저장 확인 실패");
         }
 
         state.statuses[state.booth.id] = status;
+
+        // 서버에서 수정한 시각을 화면에도 즉시 반영
+        // 이후 Realtime 이벤트가 실제 DB 시간을 전달함
+        state.updatedAt[state.booth.id] = new Date().toISOString();
+
         render();
 
         $("#saveMessage").textContent =
             `혼잡도가 '${status}'(으)로 저장되었습니다.`;
 
         state.password = "";
+
         $("#loginForm").hidden = false;
         $("#statusEditor").hidden = true;
         $("#passwordInput").value = "";
@@ -256,6 +311,7 @@ async function updateStatus(status, button) {
         $("#statusEditor").hidden = true;
         $("#passwordInput").value = "";
         $("#passwordInput").focus();
+
         state.password = "";
 
     } finally {
@@ -264,11 +320,12 @@ async function updateStatus(status, button) {
     }
 }
 
-// 11. 초기화
+// 12. 초기화
 async function init() {
     $("#floorFilters").onclick = event => {
         const button = event.target.closest(".chip");
         if (!button) return;
+
         state.floor = button.dataset.value;
         chips("#floorFilters", state.floor);
         render();
@@ -277,6 +334,7 @@ async function init() {
     $("#categoryFilters").onclick = event => {
         const button = event.target.closest(".chip");
         if (!button) return;
+
         state.category = button.dataset.value;
         chips("#categoryFilters", state.category);
         render();
@@ -285,6 +343,7 @@ async function init() {
     $("#crowdFilters").onclick = event => {
         const button = event.target.closest(".chip");
         if (!button) return;
+
         state.crowd = button.dataset.value;
         chips("#crowdFilters", state.crowd);
         render();
@@ -299,7 +358,9 @@ async function init() {
         const button = event.target.closest("[data-login]");
         if (!button) return;
 
-        state.booth = BOOTHS.find(booth => booth.id === button.dataset.login);
+        state.booth = BOOTHS.find(
+            booth => booth.id === button.dataset.login
+        );
 
         $("#modalBoothName").textContent =
             `${state.booth.name} · ${state.booth.location}`;
@@ -321,30 +382,39 @@ async function init() {
         if (!/^\d{4}$/.test(password)) {
             $("#loginError").textContent =
                 "비밀번호는 숫자 4자리로 입력해 주세요.";
+
             return;
         }
 
         state.password = password;
+
         $("#loginForm").hidden = true;
         $("#statusEditor").hidden = false;
+
         $("#saveMessage").textContent =
             "혼잡도를 선택하면 서버에서 비밀번호를 확인합니다.";
     };
 
     $(".status-options").onclick = event => {
         const button = event.target.closest("[data-status]");
+
         if (!button || !state.booth) return;
+
         updateStatus(button.dataset.status, button);
     };
 
     $("#closeModal").onclick = closeModal;
 
     $("#loginModal").onclick = event => {
-        if (event.target === $("#loginModal")) closeModal();
+        if (event.target === $("#loginModal")) {
+            closeModal();
+        }
     };
 
     document.onkeydown = event => {
-        if (event.key === "Escape") closeModal();
+        if (event.key === "Escape") {
+            closeModal();
+        }
     };
 
     document.querySelectorAll(".main-tab").forEach(tab => {
@@ -362,6 +432,7 @@ async function init() {
 
     $("#themeToggle").onclick = () => {
         const dark = document.body.classList.toggle("dark");
+
         $("#themeToggle").textContent = dark ? "☼" : "☾";
 
         localStorage.setItem(
@@ -376,9 +447,11 @@ async function init() {
     }
 
     render();
+
     await loadStatuses();
+
     subscribeRealtime();
 }
 
-// 12. 페이지 시작
+// 13. 페이지 시작
 document.addEventListener("DOMContentLoaded", init);
