@@ -166,6 +166,7 @@
 
             <div class="schedule-grid">
 
+                <!-- 첫 번째 무대 -->
                 <article class="schedule-card">
                     <div class="schedule-top">
                         <span>PART 01</span>
@@ -175,13 +176,22 @@
                     <h3>첫 번째 무대</h3>
 
                     <ol>
-                        <li><span>01</span>김태연쌤팀</li>
-                        <li><span>02</span>김경동과 아이돌</li>
-                        <li><span>03</span>조경혁밴드</li>
-                        <li><span>04</span>까까머리밴드</li>
+                        <li data-performance="1">
+                            <span>01</span>김태연쌤 팀
+                        </li>
+                        <li data-performance="2">
+                            <span>02</span>김경동과 아이돌
+                        </li>
+                        <li data-performance="3">
+                            <span>03</span>조경혁밴드
+                        </li>
+                        <li data-performance="4">
+                            <span>04</span>까까머리밴드
+                        </li>
                     </ol>
                 </article>
 
+                <!-- 두 번째 무대 -->
                 <article class="schedule-card featured">
                     <div class="schedule-top">
                         <span>PART 02</span>
@@ -191,13 +201,27 @@
                     <h3>두 번째 무대</h3>
 
                     <ol>
-                        <li><span>01</span>대천여상</li>
-                        <li><span>02</span>임승혁</li>
-                        <li><span>03</span>송은빈</li>
-                        <li><span>04</span>김경원팀</li>
-                        <li><span>05</span>대천여고</li>
-                        <li><span>06</span>윤태규</li>
-                        <li><span>07</span>익산고</li>
+                        <li data-performance="5">
+                            <span>01</span>대천여상
+                        </li>
+                        <li data-performance="6">
+                            <span>02</span>임승혁
+                        </li>
+                        <li data-performance="7">
+                            <span>03</span>송은빈
+                        </li>
+                        <li data-performance="8">
+                            <span>04</span>김경원팀
+                        </li>
+                        <li data-performance="9">
+                            <span>05</span>대천여고
+                        </li>
+                        <li data-performance="10">
+                            <span>06</span>윤태규
+                        </li>
+                        <li data-performance="11">
+                            <span>07</span>익산고
+                        </li>
                     </ol>
                 </article>
 
@@ -213,7 +237,11 @@
 
 </div>
 
-<!-- 운영진 로그인 모달 -->
+
+<!-- ==========================================
+     부스 운영진 로그인 모달
+========================================== -->
+
 <div class="modal-backdrop" id="loginModal" hidden>
 
     <section
@@ -282,6 +310,81 @@
         <p class="security-warning">
             혼잡도 변경 시 서버에서 운영진 비밀번호를 확인합니다.
         </p>
+
+    </section>
+</div>
+
+
+<!-- ==========================================
+     장기자랑 관리자 로그인 버튼
+========================================== -->
+
+<button
+    id="performanceAdminButton"
+    class="performance-admin-button"
+    type="button"
+>
+    관리자 로그인
+</button>
+
+
+<!-- ==========================================
+     장기자랑 관리자 로그인 모달
+========================================== -->
+
+<div
+    class="modal-backdrop"
+    id="performanceAdminModal"
+    hidden
+>
+
+    <section
+        class="login-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="performanceAdminTitle"
+    >
+
+        <button
+            class="modal-close"
+            id="closePerformanceAdminModal"
+            aria-label="닫기"
+            type="button"
+        >×</button>
+
+        <span class="eyebrow">PERFORMANCE ADMIN</span>
+
+        <h2 id="performanceAdminTitle">장기자랑 관리자</h2>
+
+        <p class="modal-booth-name">
+            관리자 인증 후 공연 진행 상태를 변경할 수 있습니다.
+        </p>
+
+        <form id="performanceAdminForm">
+
+            <label for="performanceAdminPassword">
+                관리자 비밀번호
+            </label>
+
+            <input
+                id="performanceAdminPassword"
+                type="password"
+                inputmode="numeric"
+                placeholder="비밀번호 입력"
+                required
+                autocomplete="off"
+            >
+
+            <p
+                class="login-error"
+                id="performanceAdminError"
+            ></p>
+
+            <button class="primary-button" type="submit">
+                관리자 로그인
+            </button>
+
+        </form>
 
     </section>
 </div>
