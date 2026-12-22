@@ -1,7 +1,21 @@
-// 큰별제 부스 데이터와 화면 기능
-// 이 버전은 혼잡도를 현재 브라우저의 localStorage에 저장합니다.
-// 여러 사용자 간 실시간 공유는 Supabase 같은 서버 DB 연동 후 가능합니다.
+/* ==========================================
+   제26회 대천고 큰별제
+   Supabase 실시간 혼잡도 시스템
+========================================== */
 
+// 1. Supabase 연결 정보
+const SUPABASE_URL = "https://ltpjjqqidhupdqprhbpr.supabase.co";
+
+// 아래 문자열을 네 Publishable key 전체로 교체
+const SUPABASE_KEY = "여기에_PUBLISHABLE_KEY_전체_입력";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// 2. 부스 데이터
 const BOOTHS = [
     {id:"b01",floor:"3층",location:"1-3",club:"평론이 체질 (영화 평론)",name:"단편 영화 상영회 & 비평문 쓰기",category:"체험"},
     {id:"b02",floor:"3층",location:"1-4",club:"융합과학동아리",name:"나만의 공기대포 만들기",category:"체험"},
@@ -41,95 +55,50 @@ const BOOTHS = [
     {id:"b36",floor:"그 외 지역",location:"도서관",club:"파피루스 (인문독서토론)",name:"파피루스 토론카페 (꼬치어묵·음료)",category:"먹거리"}
 ];
 
-// 부스별 개별 비밀번호
-const BOOTH_PASSWORDS = {
-    b01: "5831",
-    b02: "9274",
-    b03: "1648",
-    b04: "7305",
-    b05: "4192",
-    b06: "8563",
-    b07: "3027",
-    b08: "6915",
-    b09: "2486",
-    b10: "9752",
-    b11: "5138",
-    b12: "8041",
-    b13: "3679",
-    b14: "1425",
-    b15: "6283",
-    b16: "7591",
-    b17: "2840",
-    b18: "9367",
-    b19: "4716",
-    b20: "8159",
-    b21: "3904",
-    b22: "5627",
-    b23: "1083",
-    b24: "6942",
-    b25: "2371",
-    b26: "9485",
-    b27: "6219",
-    b28: "3750",
-    b29: "7826",
-    b30: "1549",
-    b31: "8630",
-    b32: "4297",
-    b33: "5164",
-    b34: "2908",
-    b35: "7342",
-    b36: "6817"
-};
 
-const KEY = "daechon-bigstar-status-v1";
-
+// 3. 화면 상태
 const state = {
     floor: "전체",
     category: "전체",
     crowd: "전체",
     search: "",
-    booth: null
+    booth: null,
+    password: "",
+    statuses: {}
 };
 
-const $ = s => document.querySelector(s);
+const $ = selector => document.querySelector(selector);
 
-const read = () => {
-    try {
-        return JSON.parse(localStorage.getItem(KEY) || "{}");
-    } catch {
-        return {};
-    }
-};
 
-const esc = s => String(s).replace(/[&<>"']/g, c => ({
+// 4. HTML 이스케이프
+const esc = value => String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-}[c]));
+}[char]));
 
-// 부스 목록 렌더링
+
+// 5. 부스 목록 렌더링
 function render() {
-    const statuses = read();
-    const q = state.search.trim().toLowerCase();
+    const statuses = state.statuses;
+    const query = state.search.trim().toLowerCase();
 
-    const list = BOOTHS.filter(b => {
+    const list = BOOTHS.filter(booth => {
         const floorMatch =
-            state.floor === "전체" || b.floor === state.floor;
+            state.floor === "전체" || booth.floor === state.floor;
 
         const categoryMatch =
-            state.category === "전체" || b.category === state.category;
+            state.category === "전체" || booth.category === state.category;
 
-        // 혼잡도 필터
-        // 상태가 없는 부스는 여유/보통/혼잡 필터에서 제외
         const crowdMatch =
-            state.crowd === "전체" || statuses[b.id] === state.crowd;
+            state.crowd === "전체" || statuses[booth.id] === state.crowd;
 
         const searchMatch =
-            `${b.location} ${b.club} ${b.name} ${b.floor}`
+            `${booth.location} ${booth.club} ${booth.name} ${booth.floor}`
                 .toLowerCase()
-                .includes(q);
+                .includes(query);
 
         return floorMatch && categoryMatch && crowdMatch && searchMatch;
     });
@@ -137,36 +106,36 @@ function render() {
     $("#resultCount").textContent = list.length;
     $("#emptyState").hidden = !!list.length;
 
-    $("#boothGrid").innerHTML = list.map(b => {
-        const s = statuses[b.id];
+    $("#boothGrid").innerHTML = list.map(booth => {
+        const status = statuses[booth.id];
 
         const cls =
-            s === "여유" ? "relaxed" :
-            s === "보통" ? "normal" :
-            s === "혼잡" ? "crowded" :
+            status === "여유" ? "relaxed" :
+            status === "보통" ? "normal" :
+            status === "혼잡" ? "crowded" :
             "unknown";
-
-        const label = s || "정보 없음";
 
         return `
             <article class="booth-card">
                 <div class="card-meta">
                     <span class="location-tag">
-                        ${esc(b.location)} · ${esc(b.floor)}
+                        ${esc(booth.location)} · ${esc(booth.floor)}
                     </span>
                     <span class="category-tag">
-                        ${esc(b.category)}
+                        ${esc(booth.category)}
                     </span>
                 </div>
 
-                <h3>${esc(b.name)}</h3>
-                <p class="club-name">${esc(b.club)}</p>
+                <h3>${esc(booth.name)}</h3>
+                <p class="club-name">${esc(booth.club)}</p>
 
                 <div class="card-bottom">
                     <span class="crowd-status">
-                        <i class="dot ${cls}"></i>${label}
+                        <i class="dot ${cls}"></i>
+                        ${esc(status || "정보 없음")}
                     </span>
-                    <button class="login-link" data-login="${b.id}">
+
+                    <button class="login-link" data-login="${booth.id}">
                         로그인 ↗
                     </button>
                 </div>
@@ -175,142 +144,299 @@ function render() {
     }).join("");
 }
 
-// 필터 버튼 활성화 표시
-function chips(id, value) {
-    $(id).querySelectorAll(".chip").forEach(x => {
-        x.classList.toggle("active", x.dataset.value === value);
+
+// 6. 필터 버튼 활성화
+function chips(selector, value) {
+    $(selector).querySelectorAll(".chip").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.value === value
+        );
     });
 }
 
-// 로그인 모달 닫기
-function closeModal() {
-    $("#loginModal").hidden = true;
-    state.booth = null;
+
+// 7. 서버에서 혼잡도 불러오기
+async function loadStatuses() {
+    const { data, error } = await supabaseClient
+        .from("booth_status")
+        .select("booth_id, status");
+
+    if (error) {
+        console.error("혼잡도 불러오기 실패:", error);
+
+        $("#boothGrid").innerHTML =
+            '<p class="status-note">혼잡도 정보를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p>';
+
+        return;
+    }
+
+    const statuses = {};
+
+    data.forEach(row => {
+        if (row.status) {
+            statuses[row.booth_id] = row.status;
+        }
+    });
+
+    state.statuses = statuses;
+    render();
 }
 
-// 초기화 및 이벤트 설정
-function init() {
 
-    // 위치 필터
-    $("#floorFilters").onclick = e => {
-        const c = e.target.closest(".chip");
-        if (!c) return;
+// 8. 실시간 변경 구독
+function subscribeRealtime() {
+    supabaseClient
+        .channel("booth-status-realtime")
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "booth_status"
+            },
+            payload => {
+                const row = payload.new;
 
-        state.floor = c.dataset.value;
+                if (row && row.booth_id) {
+                    if (row.status) {
+                        state.statuses[row.booth_id] = row.status;
+                    } else {
+                        delete state.statuses[row.booth_id];
+                    }
+
+                    render();
+                }
+            }
+        )
+        .subscribe(status => {
+            console.log("Supabase Realtime:", status);
+        });
+}
+
+
+// 9. 모달 닫기
+function closeModal() {
+    $("#loginModal").hidden = true;
+    $("#loginForm").hidden = false;
+    $("#statusEditor").hidden = true;
+
+    $("#passwordInput").value = "";
+    $("#loginError").textContent = "";
+    $("#saveMessage").textContent = "";
+
+    state.booth = null;
+    state.password = "";
+}
+
+
+// 10. 혼잡도 서버 저장
+async function updateStatus(status, button) {
+    if (!state.booth || !state.password) return;
+
+    const originalText = button.textContent;
+
+    button.disabled = true;
+    button.textContent = "저장 중...";
+
+    $("#saveMessage").textContent = "서버에 저장하고 있습니다.";
+
+    try {
+        const { data, error } = await supabaseClient.functions.invoke(
+            "update-booth-status",
+            {
+                body: {
+                    boothId: state.booth.id,
+                    password: state.password,
+                    status
+                }
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || data.success !== true) {
+            throw new Error("서버에서 저장을 확인하지 못했습니다.");
+        }
+
+        state.statuses[state.booth.id] = status;
+        render();
+
+        $("#saveMessage").textContent =
+            `혼잡도가 '${status}'(으)로 저장되었습니다.`;
+
+        state.password = "";
+
+        $("#loginForm").hidden = false;
+        $("#statusEditor").hidden = true;
+        $("#passwordInput").value = "";
+
+        $("#loginError").textContent =
+            "저장 완료! 다시 변경하려면 비밀번호를 입력하세요.";
+
+    } catch (error) {
+        console.error("혼잡도 저장 오류:", error);
+
+        $("#saveMessage").textContent =
+            "저장 실패: 비밀번호 또는 서버 연결을 확인해 주세요.";
+
+        $("#loginForm").hidden = false;
+        $("#statusEditor").hidden = true;
+        $("#passwordInput").value = "";
+        $("#passwordInput").focus();
+
+        state.password = "";
+
+    } finally {
+        button.disabled = false;
+        button.textContent = originalText;
+    }
+}
+
+
+// 11. 초기화 및 이벤트 설정
+async function init() {
+
+    // 층 필터
+    $("#floorFilters").onclick = event => {
+        const button = event.target.closest(".chip");
+        if (!button) return;
+
+        state.floor = button.dataset.value;
         chips("#floorFilters", state.floor);
         render();
     };
 
-    // 종류 필터
-    $("#categoryFilters").onclick = e => {
-        const c = e.target.closest(".chip");
-        if (!c) return;
 
-        state.category = c.dataset.value;
+    // 종류 필터
+    $("#categoryFilters").onclick = event => {
+        const button = event.target.closest(".chip");
+        if (!button) return;
+
+        state.category = button.dataset.value;
         chips("#categoryFilters", state.category);
         render();
     };
 
-    // 혼잡도 필터
-    $("#crowdFilters").onclick = e => {
-        const c = e.target.closest(".chip");
-        if (!c) return;
 
-        state.crowd = c.dataset.value;
+    // 혼잡도 필터
+    $("#crowdFilters").onclick = event => {
+        const button = event.target.closest(".chip");
+        if (!button) return;
+
+        state.crowd = button.dataset.value;
         chips("#crowdFilters", state.crowd);
         render();
     };
 
+
     // 검색
-    $("#searchInput").oninput = e => {
-        state.search = e.target.value;
+    $("#searchInput").oninput = event => {
+        state.search = event.target.value;
         render();
     };
 
-    // 부스별 로그인 버튼
-    $("#boothGrid").onclick = e => {
-        const b = e.target.closest("[data-login]");
-        if (!b) return;
 
-        state.booth = BOOTHS.find(x => x.id === b.dataset.login);
+    // 부스별 로그인 버튼
+    $("#boothGrid").onclick = event => {
+        const button = event.target.closest("[data-login]");
+        if (!button) return;
+
+        state.booth = BOOTHS.find(
+            booth => booth.id === button.dataset.login
+        );
 
         $("#modalBoothName").textContent =
             `${state.booth.name} · ${state.booth.location}`;
 
         $("#loginForm").hidden = false;
         $("#statusEditor").hidden = true;
+
         $("#passwordInput").value = "";
         $("#loginError").textContent = "";
+        $("#saveMessage").textContent = "";
+
         $("#loginModal").hidden = false;
         $("#passwordInput").focus();
     };
 
-    // 부스별 비밀번호 확인
-    $("#loginForm").onsubmit = e => {
-        e.preventDefault();
 
-        if ($("#passwordInput").value !== BOOTH_PASSWORDS[state.booth.id]) {
+    // 비밀번호 입력
+    $("#loginForm").onsubmit = event => {
+        event.preventDefault();
+
+        const password = $("#passwordInput").value;
+
+        if (!/^\d{4}$/.test(password)) {
             $("#loginError").textContent =
-                "비밀번호가 올바르지 않습니다.";
+                "비밀번호는 숫자 4자리로 입력해 주세요.";
             return;
         }
 
+        state.password = password;
+
         $("#loginForm").hidden = true;
         $("#statusEditor").hidden = false;
-    };
-
-    // 혼잡도 변경 및 저장
-    $(".status-options").onclick = e => {
-        const b = e.target.closest("[data-status]");
-        if (!b || !state.booth) return;
-
-        const data = read();
-        data[state.booth.id] = b.dataset.status;
-
-        localStorage.setItem(KEY, JSON.stringify(data));
 
         $("#saveMessage").textContent =
-            `혼잡도가 '${b.dataset.status}'(으)로 저장되었습니다.`;
-
-        render();
+            "혼잡도를 선택하면 서버에서 비밀번호를 확인합니다.";
     };
+
+
+    // 혼잡도 변경
+    $(".status-options").onclick = event => {
+        const button = event.target.closest("[data-status]");
+        if (!button || !state.booth) return;
+
+        updateStatus(button.dataset.status, button);
+    };
+
 
     // 모달 닫기
     $("#closeModal").onclick = closeModal;
 
-    $("#loginModal").onclick = e => {
-        if (e.target === $("#loginModal")) closeModal();
+    $("#loginModal").onclick = event => {
+        if (event.target === $("#loginModal")) {
+            closeModal();
+        }
     };
 
-    document.onkeydown = e => {
-        if (e.key === "Escape") closeModal();
+    document.onkeydown = event => {
+        if (event.key === "Escape") {
+            closeModal();
+        }
     };
+
 
     // 메인 탭 전환
-    document.querySelectorAll(".main-tab").forEach(t => {
-        t.onclick = () => {
-            const booth = t.dataset.tab === "booths";
+    document.querySelectorAll(".main-tab").forEach(tab => {
+        tab.onclick = () => {
+            const boothTab = tab.dataset.tab === "booths";
 
-            document.querySelectorAll(".main-tab").forEach(x => {
-                x.classList.toggle("active", x === t);
+            document.querySelectorAll(".main-tab").forEach(item => {
+                item.classList.toggle("active", item === tab);
             });
 
-            $("#boothsPanel").hidden = !booth;
-            $("#talentPanel").hidden = booth;
+            $("#boothsPanel").hidden = !boothTab;
+            $("#talentPanel").hidden = boothTab;
         };
     });
 
+
     // 다크모드
     $("#themeToggle").onclick = () => {
-        const d = document.body.classList.toggle("dark");
+        const dark = document.body.classList.toggle("dark");
 
-        $("#themeToggle").textContent = d ? "☼" : "☾";
+        $("#themeToggle").textContent = dark ? "☼" : "☾";
 
         localStorage.setItem(
             "daechon-bigstar-theme",
-            d ? "dark" : "light"
+            dark ? "dark" : "light"
         );
     };
+
 
     // 저장된 다크모드 적용
     if (localStorage.getItem("daechon-bigstar-theme") === "dark") {
@@ -318,7 +444,17 @@ function init() {
         $("#themeToggle").textContent = "☀";
     }
 
+
+    // 첫 화면 렌더링
     render();
+
+    // 서버 데이터 로딩
+    await loadStatuses();
+
+    // 실시간 구독
+    subscribeRealtime();
 }
 
+
+// 12. 페이지 시작
 document.addEventListener("DOMContentLoaded", init);
