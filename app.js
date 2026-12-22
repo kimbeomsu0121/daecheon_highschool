@@ -456,15 +456,12 @@ async function init() {
         const value = button.dataset.value;
 
         if (value === "전체") {
-            // 전체 선택 시 모든 카테고리 선택 해제
             state.categories = [];
         } else if (state.categories.includes(value)) {
-            // 이미 선택된 카테고리를 다시 누르면 해제
             state.categories = state.categories.filter(
                 category => category !== value
             );
         } else {
-            // 새로운 카테고리 추가
             state.categories.push(value);
         }
 
@@ -546,17 +543,18 @@ async function init() {
         }
     };
 
-    /* 메인 탭 */
+    /* 메인 탭 - 3개 패널 전환 */
     document.querySelectorAll(".main-tab").forEach(tab => {
         tab.onclick = () => {
-            const boothTab = tab.dataset.tab === "booths";
+            const selectedTab = tab.dataset.tab;
 
             document.querySelectorAll(".main-tab").forEach(item => {
                 item.classList.toggle("active",item === tab);
             });
 
-            $("#boothsPanel").hidden = !boothTab;
-            $("#talentPanel").hidden = boothTab;
+            $("#boothsPanel").hidden = selectedTab !== "booths";
+            $("#talentPanel").hidden = selectedTab !== "talent";
+            $("#noticePanel").hidden = selectedTab !== "notice";
         };
     });
 
