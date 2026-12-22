@@ -430,12 +430,27 @@ button {
     padding-top: 18px;
 }
 
+/* 혼잡도 및 마지막 업데이트 시간 */
+.status-info {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
 .crowd-status {
     display: flex;
     align-items: center;
     gap: 7px;
     font-size: 11px;
     color: var(--muted);
+}
+
+.updated-time {
+    font-size: 9px;
+    color: var(--muted);
+    white-space: nowrap;
+    letter-spacing: -0.2px;
 }
 
 .dot {
