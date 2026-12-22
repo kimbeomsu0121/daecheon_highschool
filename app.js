@@ -5,7 +5,7 @@
 
 // 1. Supabase 연결 정보
 const SUPABASE_URL = "https://ltpjjqqidhupdqprhbpr.supabase.co";
-const SUPABASE_KEY = "sb_publishable_-dJ96TnPhkgbQkhilW1aWQ_mykcINw";
+const SUPABASE_KEY = "sb_publishable_-dJ96TnPhkgbQkhilW1aWQ_mykcINwW";
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
