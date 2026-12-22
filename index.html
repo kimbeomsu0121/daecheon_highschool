@@ -1,60 +1,290 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f4f1e9"><title>제26회 대천고 큰별제</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f1e9">
+
+    <title>제26회 대천고 큰별제</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Supabase 라이브러리 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- 웹사이트 JavaScript -->
+    <script src="app.js" defer></script>
 </head>
-<body><div class="site-shell">
-<header class="topbar"><a class="brand" href="#"><span class="brand-mark">★</span><span class="brand-copy"><strong>BIG STAR</strong><small>DAECHON HIGH SCHOOL</small></span></a><div class="top-actions"><span class="edition">2026 · FESTIVAL</span><button class="theme-toggle" id="themeToggle" aria-label="다크모드 전환">☾</button></div></header>
-<main>
-<section class="hero"><div class="hero-kicker"><span></span> DAECHON HIGH SCHOOL FESTIVAL</div><h1>제26회 대천고<br><em>큰별제</em></h1><p>오늘의 즐거움이 별처럼 빛나는 하루,<br>큰별제의 모든 순간을 만나보세요.</p><div class="hero-bottom"><span class="hero-date">2026 <b>/</b> BIG STAR FESTIVAL</span><span class="hero-star">★</span></div></section>
-<nav class="main-tabs"><button class="main-tab active" data-tab="booths">부스별 현황 <span>01</span></button><button class="main-tab" data-tab="talent">장기자랑 순서 <span>02</span></button></nav>
-<section id="boothsPanel" class="panel"><div class="section-heading"><div><span class="eyebrow">EXPLORE THE BOOTHS</span><h2>부스별 현황</h2></div><p>원하는 부스를 찾아<br>큰별제를 즐겨보세요.</p></div>
 
-<div class="filter-area">
-<div class="filter-group">
-<span class="filter-label">LOCATION</span>
-<div class="chips" id="floorFilters">
-<button class="chip active" data-value="전체">전체</button>
-<button class="chip" data-value="1층">1층</button>
-<button class="chip" data-value="2층">2층</button>
-<button class="chip" data-value="3층">3층</button>
-<button class="chip" data-value="그 외 지역">그 외 지역</button>
-</div>
+<body>
+<div class="site-shell">
+
+    <header class="topbar">
+        <a class="brand" href="#">
+            <span class="brand-mark">★</span>
+            <span class="brand-copy">
+                <strong>BIG STAR</strong>
+                <small>DAECHON HIGH SCHOOL</small>
+            </span>
+        </a>
+
+        <div class="top-actions">
+            <span class="edition">2026 · FESTIVAL</span>
+            <button class="theme-toggle" id="themeToggle" aria-label="다크모드 전환">☾</button>
+        </div>
+    </header>
+
+    <main>
+
+        <section class="hero">
+            <div class="hero-kicker">
+                <span></span> DAECHON HIGH SCHOOL FESTIVAL
+            </div>
+
+            <h1>제26회 대천고<br><em>큰별제</em></h1>
+
+            <p>
+                오늘의 즐거움이 별처럼 빛나는 하루,<br>
+                큰별제의 모든 순간을 만나보세요.
+            </p>
+
+            <div class="hero-bottom">
+                <span class="hero-date">2026 <b>/</b> BIG STAR FESTIVAL</span>
+                <span class="hero-star">★</span>
+            </div>
+        </section>
+
+        <nav class="main-tabs">
+            <button class="main-tab active" data-tab="booths">
+                부스별 현황 <span>01</span>
+            </button>
+
+            <button class="main-tab" data-tab="talent">
+                장기자랑 순서 <span>02</span>
+            </button>
+        </nav>
+
+        <!-- 부스 현황 -->
+        <section id="boothsPanel" class="panel">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">EXPLORE THE BOOTHS</span>
+                    <h2>부스별 현황</h2>
+                </div>
+
+                <p>
+                    원하는 부스를 찾아<br>
+                    큰별제를 즐겨보세요.
+                </p>
+            </div>
+
+            <div class="filter-area">
+
+                <div class="filter-group">
+                    <span class="filter-label">LOCATION</span>
+
+                    <div class="chips" id="floorFilters">
+                        <button class="chip active" data-value="전체">전체</button>
+                        <button class="chip" data-value="1층">1층</button>
+                        <button class="chip" data-value="2층">2층</button>
+                        <button class="chip" data-value="3층">3층</button>
+                        <button class="chip" data-value="그 외 지역">그 외 지역</button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-label">CATEGORY</span>
+
+                    <div class="chips" id="categoryFilters">
+                        <button class="chip active" data-value="전체">전체</button>
+                        <button class="chip" data-value="먹거리">먹거리</button>
+                        <button class="chip" data-value="체험">체험</button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-label">CROWD</span>
+
+                    <div class="chips" id="crowdFilters">
+                        <button class="chip active" data-value="전체">전체</button>
+                        <button class="chip" data-value="여유">여유</button>
+                        <button class="chip" data-value="보통">보통</button>
+                        <button class="chip" data-value="혼잡">혼잡</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="list-toolbar">
+                <div class="result-count">
+                    전체 <strong id="resultCount">36</strong>개 부스
+                </div>
+
+                <label class="search-box">
+                    <span>⌕</span>
+                    <input
+                        id="searchInput"
+                        type="search"
+                        placeholder="부스명, 동아리명, 위치 검색"
+                    >
+                </label>
+            </div>
+
+            <div class="booth-grid" id="boothGrid"></div>
+
+            <div class="empty-state" id="emptyState" hidden>
+                검색 결과가 없습니다.
+            </div>
+
+            <p class="status-note">
+                혼잡도는 각 부스 운영진이 업데이트하는 정보이며,
+                변경 사항은 모든 기기에 실시간으로 반영됩니다.
+            </p>
+
+        </section>
+
+        <!-- 장기자랑 -->
+        <section id="talentPanel" class="panel" hidden>
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">ON THE STAGE</span>
+                    <h2>장기자랑 순서</h2>
+                </div>
+
+                <p>
+                    무대 위에서 펼쳐질<br>
+                    특별한 순간을 함께하세요.
+                </p>
+            </div>
+
+            <div class="schedule-grid">
+
+                <article class="schedule-card">
+                    <div class="schedule-top">
+                        <span>PART 01</span>
+                        <strong>13:40<span>~</span></strong>
+                    </div>
+
+                    <h3>첫 번째 무대</h3>
+
+                    <ol>
+                        <li><span>01</span>김태연쌤 팀</li>
+                        <li><span>02</span>김경동과 아이돌</li>
+                        <li><span>03</span>조경혁밴드</li>
+                        <li><span>04</span>까까머리밴드</li>
+                    </ol>
+                </article>
+
+                <article class="schedule-card featured">
+                    <div class="schedule-top">
+                        <span>PART 02</span>
+                        <strong>15:10<span>~</span></strong>
+                    </div>
+
+                    <h3>두 번째 무대</h3>
+
+                    <ol>
+                        <li><span>01</span>대천여상</li>
+                        <li><span>02</span>임승혁</li>
+                        <li><span>03</span>송은빈</li>
+                        <li><span>04</span>김경원팀</li>
+                        <li><span>05</span>대천여고</li>
+                        <li><span>06</span>윤태규</li>
+                        <li><span>07</span>익산고</li>
+                    </ol>
+                </article>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <span>✳ BIG STAR FESTIVAL</span>
+        <span>DAECHON HIGH SCHOOL · 2026</span>
+    </footer>
+
 </div>
 
-<div class="filter-group">
-<span class="filter-label">CATEGORY</span>
-<div class="chips" id="categoryFilters">
-<button class="chip active" data-value="전체">전체</button>
-<button class="chip" data-value="먹거리">먹거리</button>
-<button class="chip" data-value="체험">체험</button>
-</div>
+<!-- 운영진 로그인 모달 -->
+<div class="modal-backdrop" id="loginModal" hidden>
+
+    <section
+        class="login-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+    >
+
+        <button
+            class="modal-close"
+            id="closeModal"
+            aria-label="닫기"
+        >×</button>
+
+        <span class="eyebrow">BOOTH MANAGER</span>
+
+        <h2 id="modalTitle">운영진 로그인</h2>
+
+        <p class="modal-booth-name" id="modalBoothName"></p>
+
+        <form id="loginForm">
+
+            <label for="passwordInput">운영진 비밀번호</label>
+
+            <input
+                id="passwordInput"
+                type="password"
+                inputmode="numeric"
+                maxlength="4"
+                placeholder="비밀번호 입력"
+                required
+                autocomplete="off"
+            >
+
+            <p class="login-error" id="loginError"></p>
+
+            <button class="primary-button" type="submit">
+                로그인
+            </button>
+
+        </form>
+
+        <div class="status-editor" id="statusEditor" hidden>
+
+            <p>현재 혼잡도를 선택하세요.</p>
+
+            <div class="status-options">
+                <button data-status="여유">
+                    <i class="dot relaxed"></i>여유
+                </button>
+
+                <button data-status="보통">
+                    <i class="dot normal"></i>보통
+                </button>
+
+                <button data-status="혼잡">
+                    <i class="dot crowded"></i>혼잡
+                </button>
+            </div>
+
+            <p class="save-message" id="saveMessage"></p>
+
+        </div>
+
+        <p class="security-warning">
+            혼잡도 변경 시 서버에서 운영진 비밀번호를 확인합니다.
+        </p>
+
+    </section>
 </div>
 
-<!-- 추가된 혼잡도 필터 -->
-<div class="filter-group">
-<span class="filter-label">CROWD</span>
-<div class="chips" id="crowdFilters">
-<button class="chip active" data-value="전체">전체</button>
-<button class="chip" data-value="여유">여유</button>
-<button class="chip" data-value="보통">보통</button>
-<button class="chip" data-value="혼잡">혼잡</button>
-</div>
-</div>
-
-</div>
-
-<div class="list-toolbar"><div class="result-count">전체 <strong id="resultCount">36</strong>개 부스</div><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="부스명, 동아리명, 위치 검색"></label></div>
-<div class="booth-grid" id="boothGrid"></div><div class="empty-state" id="emptyState" hidden>검색 결과가 없습니다.</div><p class="status-note">혼잡도는 각 부스 운영진이 업데이트하는 정보입니다. 현재 버전은 이 브라우저에만 저장됩니다.</p></section>
-<section id="talentPanel" class="panel" hidden><div class="section-heading"><div><span class="eyebrow">ON THE STAGE</span><h2>장기자랑 순서</h2></div><p>무대 위에서 펼쳐질<br>특별한 순간을 함께하세요.</p></div><div class="schedule-grid">
-<article class="schedule-card"><div class="schedule-top"><span>PART 01</span><strong>13:40<span>~</span></strong></div><h3>첫 번째 무대</h3><ol><li><span>01</span>김태연쌤 팀</li><li><span>02</span>김경동과 아이돌</li><li><span>03</span>조경혁밴드</li><li><span>04</span>까까머리밴드</li></ol></article>
-<article class="schedule-card featured"><div class="schedule-top"><span>PART 02</span><strong>15:10<span>~</span></strong></div><h3>두 번째 무대</h3><ol><li><span>01</span>대천여상</li><li><span>02</span>임승혁</li><li><span>03</span>송은빈</li><li><span>04</span>김경원팀</li><li><span>05</span>대천여고</li><li><span>06</span>윤태규</li><li><span>07</span>익산고</li></ol></article></div></section>
-</main><footer><span>✳ BIG STAR FESTIVAL</span><span>DAECHON HIGH SCHOOL · 2026</span></footer></div>
-<div class="modal-backdrop" id="loginModal" hidden><section class="login-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="closeModal" aria-label="닫기">×</button><span class="eyebrow">BOOTH MANAGER</span><h2 id="modalTitle">운영진 로그인</h2><p class="modal-booth-name" id="modalBoothName"></p>
-<form id="loginForm"><label for="passwordInput">운영진 비밀번호</label><input id="passwordInput" type="password" inputmode="numeric" placeholder="비밀번호 입력" required><p class="login-error" id="loginError"></p><button class="primary-button" type="submit">로그인</button></form>
-<div class="status-editor" id="statusEditor" hidden><p>현재 혼잡도를 선택하세요.</p><div class="status-options"><button data-status="여유"><i class="dot relaxed"></i>여유</button><button data-status="보통"><i class="dot normal"></i>보통</button><button data-status="혼잡"><i class="dot crowded"></i>혼잡</button></div><p class="save-message" id="saveMessage"></p></div><p class="security-warning">현재 예시 비밀번호는 브라우저 코드에 포함되어 있어 실제 보안 인증으로 사용할 수 없습니다.</p></section></div>
-</body></html>
+</body>
+</html>
