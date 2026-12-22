@@ -388,18 +388,34 @@ button {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     margin-bottom: 13px;
 }
 
-.location-tag,
-.category-tag {
+.location-tag {
     font-size: 10px;
     color: var(--muted);
+    flex-shrink: 0;
+}
+
+/* 여러 종류의 카테고리 태그 */
+
+.category-tags {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
 }
 
 .category-tag {
+    display: inline-block;
     padding: 4px 7px;
     background: var(--surface2);
+    color: var(--muted);
+    font-size: 10px;
+    white-space: nowrap;
 }
 
 .booth-card h3 {
