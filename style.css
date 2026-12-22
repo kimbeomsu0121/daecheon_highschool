@@ -59,6 +59,7 @@ button {
     padding: 0 34px;
 }
 
+
 /* 헤더 */
 
 .topbar {
@@ -120,6 +121,7 @@ button {
     color: var(--ink);
     font-size: 19px;
 }
+
 
 /* 메인 히어로 */
 
@@ -206,6 +208,7 @@ button {
     color: #d5b26f;
 }
 
+
 /* 메인 탭 */
 
 .main-tabs {
@@ -244,6 +247,7 @@ button {
     background: var(--accent);
 }
 
+
 /* 패널 및 섹션 */
 
 .panel {
@@ -270,6 +274,7 @@ button {
     text-align: right;
     margin: 0;
 }
+
 
 /* 필터 */
 
@@ -317,6 +322,7 @@ button {
     color: white;
 }
 
+
 /* 검색 및 결과 */
 
 .list-toolbar {
@@ -359,6 +365,7 @@ button {
     color: var(--ink);
     font-size: 12px;
 }
+
 
 /* 부스 카드 */
 
@@ -422,6 +429,9 @@ button {
     margin-top: auto;
     padding-top: 18px;
 }
+
+
+/* 혼잡도 및 마지막 업데이트 시간 */
 
 .status-info {
     display: flex;
@@ -496,6 +506,7 @@ button {
     margin-top: 18px;
 }
 
+
 /* 장기자랑 일정 */
 
 .schedule-grid {
@@ -557,6 +568,7 @@ button {
     color: var(--accent);
 }
 
+
 /* 장기자랑 진행 상태 */
 
 .schedule-card li[data-performance] {
@@ -564,8 +576,6 @@ button {
     flex-wrap: wrap;
     transition: background .18s, border-color .18s;
 }
-
-/* 현재 진행 중 */
 
 .schedule-card li.is-current-performance {
     background: color-mix(in srgb, var(--green) 9%, transparent);
@@ -577,14 +587,10 @@ button {
     color: #fff;
 }
 
-/* 다음 공연 */
-
 .schedule-card li.is-next-performance .performance-state-label {
     background: var(--surface2);
     color: var(--accentdark);
 }
-
-/* 공연 상태 배지 */
 
 .schedule-card li .performance-state-label {
     margin-left: auto;
@@ -593,8 +599,6 @@ button {
     font: 600 10px 'Noto Sans KR', sans-serif;
     white-space: nowrap;
 }
-
-/* 관리자 로그인 상태에서만 공연 선택 효과 */
 
 body.performance-admin-mode .schedule-card li[data-performance] {
     cursor: pointer;
@@ -609,6 +613,7 @@ body.performance-admin-mode .schedule-card li[data-performance]:hover {
     pointer-events: none;
 }
 
+
 /* 푸터 */
 
 footer {
@@ -620,6 +625,38 @@ footer {
     font: 9px 'DM Mono', monospace;
     letter-spacing: 1px;
 }
+
+
+/* 관리자 로그인 버튼 */
+
+.performance-admin-button {
+    display: block;
+    position: static;
+    width: fit-content;
+    margin: 30px auto 12px;
+    padding: 7px 11px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: -.2px;
+    opacity: .78;
+    transition: .18s;
+}
+
+.performance-admin-button:hover {
+    opacity: 1;
+    border-color: var(--accent);
+    color: var(--accentdark);
+}
+
+.performance-admin-button.is-logged-in {
+    border-color: var(--accent);
+    color: var(--accentdark);
+    opacity: 1;
+}
+
 
 /* 로그인 모달 */
 
@@ -754,36 +791,6 @@ footer {
     color: var(--muted);
 }
 
-/* 장기자랑 관리자 로그인 버튼 */
-
-.performance-admin-button {
-    position: fixed;
-    right: 18px;
-    bottom: 15px;
-    z-index: 15;
-    padding: 7px 11px;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    background: var(--surface);
-    color: var(--muted);
-    font-size: 10px;
-    letter-spacing: -.2px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, .08);
-    opacity: .78;
-    transition: .18s;
-}
-
-.performance-admin-button:hover {
-    opacity: 1;
-    border-color: var(--accent);
-    color: var(--accentdark);
-}
-
-.performance-admin-button.is-logged-in {
-    border-color: var(--accent);
-    color: var(--accentdark);
-    opacity: 1;
-}
 
 /* 태블릿 반응형 */
 
@@ -808,6 +815,7 @@ footer {
         width: 100%;
     }
 }
+
 
 /* 모바일 반응형 */
 
@@ -905,11 +913,6 @@ footer {
         margin-top: 17px;
     }
 
-    .schedule-card li .performance-state-label {
-        font-size: 9px;
-        padding: 3px 6px;
-    }
-
     footer {
         gap: 12px;
         flex-direction: column;
@@ -919,9 +922,14 @@ footer {
         padding: 29px 23px;
     }
 
+    .schedule-card li .performance-state-label {
+        font-size: 9px;
+        padding: 3px 6px;
+    }
+
     .performance-admin-button {
-        right: 10px;
-        bottom: 9px;
+        margin-top: 25px;
+        margin-bottom: 10px;
         padding: 6px 9px;
         font-size: 9px;
     }
