@@ -19,7 +19,7 @@ const BOOTHS = [
 {id:"b10",floor:"2층",location:"2-6",club:"Econava-A·B",name:"보드게임 카페 & 경제 상식 퀴즈",categories:["시상", "참가 선물"]},
 {id:"b11",floor:"2층",location:"2-7",club:"경제탐구동아리",name:"과일 모찌 만들기 체험 부스",categories:["먹거리"]},
 {id:"b12",floor:"2층",location:"생명과학실",club:"내 거친 생명과학",name:"멸치의 행복한 크리스마스 (멸치 해부·이석 관찰)",categories:[]},
-{id:"b13",floor:"2층",location:"화학실",club:"화학실험실A팀",name:"나도 화학왕!",categories:["시상", "참가 선물"]},
+{id:"b13",floor:"3층",location:"1-2",club:"화학실험실A팀",name:"나도 화학왕!",categories:["시상", "참가 선물"]},
 {id:"b14",floor:"2층",location:"화학실",club:"화학실험B팀",name:"달고나·분자요리 교실",categories:["먹거리", "시상"]},
 {id:"b15",floor:"2층",location:"지구과학실",club:"천체물리동아리",name:"1년 활동 실적 전시회",categories:[]},
 {id:"b16",floor:"2층",location:"물리실",club:"물리탐구동아리",name:"너, 바람맞은거야. & 트위스터",categories:["참가 선물"]},
