@@ -5,17 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f4f1e9">
     <title>제26회 대천고 큰별제</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
-    <!-- Supabase 라이브러리 -->
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- 웹사이트 JavaScript -->
     <script src="app.js" defer></script>
 </head>
+
 <body>
 <div class="site-shell">
+
+    <!-- 헤더 -->
     <header class="topbar">
         <a class="brand" href="https://daecheon-high.xyz/">
             <span class="brand-mark">★</span>
@@ -24,56 +29,71 @@
                 <small>DAECHEON HIGH SCHOOL</small>
             </span>
         </a>
+
         <div class="top-actions">
             <span class="edition">2026 · FESTIVAL</span>
             <button class="theme-toggle" id="themeToggle" aria-label="다크모드 전환">☾</button>
         </div>
     </header>
+
     <main>
+
         <!-- 축제 메인 소개 -->
         <section class="hero">
             <div class="hero-kicker">
                 <span></span> DAECHEON HIGH SCHOOL FESTIVAL
             </div>
+
             <h1>제26회 대천고<br><em>큰별제</em></h1>
+
             <p>
                 오늘의 즐거움이 별처럼 빛나는 하루,<br>
                 큰별제의 모든 순간을 만나보세요.
             </p>
+
             <div class="hero-bottom">
                 <span class="hero-date">학생회 × 퍼셉트론(AI) 동아리 × 교육과정운영부</span>
                 <span class="hero-star">★</span>
             </div>
         </section>
+
         <!-- 메인 탭 -->
         <nav class="main-tabs">
             <button class="main-tab active" data-tab="booths">
                 부스별 현황 <span>01</span>
             </button>
+
             <button class="main-tab" data-tab="talent">
                 장기자랑 순서 <span>02</span>
             </button>
+
             <button class="main-tab" data-tab="notice">
                 전체 공지 <span>03</span>
             </button>
         </nav>
+
         <!-- ==========================================
              01. 부스별 현황
         =========================================== -->
         <section id="boothsPanel" class="panel">
+
             <div class="section-heading">
                 <div>
                     <span class="eyebrow">EXPLORE THE BOOTHS</span>
                     <h2>부스별 현황</h2>
                 </div>
+
                 <p>
                     원하는 부스를 찾아<br>
                     큰별제를 즐겨보세요.
                 </p>
             </div>
+
             <div class="filter-area">
+
                 <div class="filter-group">
                     <span class="filter-label">LOCATION</span>
+
                     <div class="chips" id="floorFilters">
                         <button class="chip active" data-value="전체">전체</button>
                         <button class="chip" data-value="1층">1층</button>
@@ -82,8 +102,10 @@
                         <button class="chip" data-value="그 외 지역">그 외 지역</button>
                     </div>
                 </div>
+
                 <div class="filter-group">
                     <span class="filter-label">CATEGORY</span>
+
                     <div class="chips" id="categoryFilters">
                         <button class="chip active" data-value="전체">전체</button>
                         <button class="chip" data-value="먹거리">먹거리</button>
@@ -91,8 +113,10 @@
                         <button class="chip" data-value="참가 선물">참가 선물</button>
                     </div>
                 </div>
+
                 <div class="filter-group">
                     <span class="filter-label">CROWD</span>
+
                     <div class="chips" id="crowdFilters">
                         <button class="chip active" data-value="전체">전체</button>
                         <button class="chip" data-value="여유">여유</button>
@@ -100,11 +124,14 @@
                         <button class="chip" data-value="혼잡">혼잡</button>
                     </div>
                 </div>
+
             </div>
+
             <div class="list-toolbar">
                 <div class="result-count">
                     전체 <strong id="resultCount">36</strong>개 부스
                 </div>
+
                 <label class="search-box">
                     <span>⌕</span>
                     <input
@@ -114,229 +141,298 @@
                     >
                 </label>
             </div>
+
             <div class="booth-grid" id="boothGrid"></div>
+
             <div class="empty-state" id="emptyState" hidden>
                 검색 결과가 없습니다.
             </div>
+
             <p class="status-note">
                 혼잡도는 각 부스 운영진이 업데이트하는 정보이며,
                 변경 사항은 모든 기기에 실시간으로 반영됩니다.
             </p>
+
         </section>
+
         <!-- ==========================================
              02. 장기자랑 순서
         =========================================== -->
         <section id="talentPanel" class="panel" hidden>
+
             <div class="section-heading">
                 <div>
                     <span class="eyebrow">ON THE STAGE</span>
                     <h2>장기자랑 순서</h2>
                 </div>
+
                 <p>
                     무대 위에서 펼쳐질<br>
                     특별한 순간을 함께하세요.
                 </p>
             </div>
+
             <div class="schedule-grid">
+
                 <!-- 첫 번째 무대 -->
                 <article class="schedule-card">
+
                     <div class="schedule-top">
                         <span>PART 01</span>
                         <strong>13:40<span>~</span></strong>
                     </div>
+
                     <h3>첫 번째 무대</h3>
+
                     <ol>
                         <li data-performance="1">
                             <span>01</span>김태연쌤팀
                         </li>
+
                         <li data-performance="2">
                             <span>02</span>김경동과 아이돌
                         </li>
+
                         <li data-performance="3">
                             <span>03</span>조경혁밴드
                         </li>
+
                         <li data-performance="4">
                             <span>04</span>까까머리밴드
                         </li>
                     </ol>
+
                 </article>
+
                 <!-- 두 번째 무대 -->
                 <article class="schedule-card featured">
+
                     <div class="schedule-top">
                         <span>PART 02</span>
                         <strong>15:10<span>~</span></strong>
                     </div>
+
                     <h3>두 번째 무대</h3>
+
                     <ol>
                         <li data-performance="5">
                             <span>01</span>대천여상
                         </li>
+
                         <li data-performance="6">
                             <span>02</span>임승혁
                         </li>
+
                         <li data-performance="7">
                             <span>03</span>송은빈
                         </li>
+
                         <li data-performance="8">
                             <span>04</span>김경원팀
                         </li>
+
                         <li data-performance="9">
                             <span>05</span>대천여고
                         </li>
+
                         <li data-performance="10">
                             <span>06</span>윤태규
                         </li>
+
                         <li data-performance="11">
                             <span>07</span>익산고
                         </li>
                     </ol>
+
                 </article>
+
             </div>
         </section>
+
         <!-- ==========================================
              03. 전체 공지
         =========================================== -->
         <section id="noticePanel" class="panel" hidden>
+
             <div class="section-heading">
                 <div>
                     <span class="eyebrow">FESTIVAL NEWS & NOTICE</span>
                     <h2>전체 공지</h2>
                 </div>
+
                 <p>
                     큰별제의 주요 소식을<br>
                     확인해 보세요.
                 </p>
             </div>
-            <div class="notice-list">
-                <!-- 공지 01. 학생회 먹거리 부스 -->
+
+            <!--
+                공지 목록 영역
+
+                이후 JS 단계에서 이 영역에
+                관리자 작성 공지를 먼저 출력하고,
+                기존 공지 2개는 아래에 고정 출력할 예정.
+            -->
+            <div class="notice-list" id="noticeList">
+
+                <!-- 공지 01. 기존 고정 공지 -->
                 <article class="notice-card">
+
                     <div class="notice-card-top">
                         <span class="notice-category">
-                            FOOD 
+                            FOOD
                         </span>
+
                         <span class="notice-number">
                             NOTICE 01
                         </span>
                     </div>
+
                     <h3>학생회 먹거리 부스 운영 안내</h3>
+
                     <p class="notice-description">
                         1층 홈베이스에서 학생회 먹거리 부스를 운영합니다.
                         치즈스틱, 콜팝, 츄러스 및 음료를 판매하니 많은 이용 바랍니다.
                     </p>
+
                     <div class="notice-detail">
+
                         <div class="notice-detail-item">
-                            <span class="notice-detail-label">
-                                LOCATION
-                            </span>
+                            <span class="notice-detail-label">LOCATION</span>
                             <strong>1층 홈베이스</strong>
                         </div>
+
                         <div class="notice-detail-item">
-                            <span class="notice-detail-label">
-                                A TIME
-                            </span>
+                            <span class="notice-detail-label">A TIME</span>
                             <strong>09:40 ~ 10:40</strong>
                         </div>
+
                         <div class="notice-detail-item">
-                            <span class="notice-detail-label">
-                                B TIME
-                            </span>
+                            <span class="notice-detail-label">B TIME</span>
                             <strong>10:40 ~ 11:30</strong>
                         </div>
+
                     </div>
+
                     <div class="notice-foods">
                         <span>치즈스틱</span>
                         <span>콜팝</span>
                         <span>츄러스</span>
                         <span>음료</span>
                     </div>
+
                 </article>
-                <!-- 공지 02. E-Sports 및 보물찾기 -->
+
+                <!-- 공지 02. 기존 고정 공지 -->
                 <article class="notice-card">
+
                     <div class="notice-card-top">
                         <span class="notice-category">
                             E-SPORTS & EVENT
                         </span>
+
                         <span class="notice-number">
                             NOTICE 02
                         </span>
                     </div>
+
                     <h3>E-Sports 결승전 및 교내 보물찾기 안내</h3>
+
                     <p class="notice-description">
                         우솔관에서 E-Sports 결승전이 진행됩니다.
                         세 종목 모두 3판 2선승제로 진행되니 많은 관심과 응원 바랍니다.
                     </p>
+
                     <div class="notice-detail">
+
                         <div class="notice-detail-item">
-                            <span class="notice-detail-label">
-                                LOCATION
-                            </span>
+                            <span class="notice-detail-label">LOCATION</span>
                             <strong>우솔관</strong>
                         </div>
+
                         <div class="notice-detail-item">
-                            <span class="notice-detail-label">
-                                TIME
-                            </span>
+                            <span class="notice-detail-label">TIME</span>
                             <strong>08:40 ~ 12:30</strong>
                         </div>
+
                         <div class="notice-detail-item">
-                            <span class="notice-detail-label">
-                                RULE
-                            </span>
+                            <span class="notice-detail-label">RULE</span>
                             <strong>3판 2선승제</strong>
                         </div>
+
                     </div>
+
                     <div class="notice-games">
                         <span>리그 오브 레전드</span>
                         <span>FC 온라인</span>
                         <span>브롤스타즈</span>
                     </div>
-                    <!-- 교내 보물찾기 -->
+
                     <div class="notice-treasure">
+
                         <div class="notice-treasure-top">
                             <span class="treasure-label">
                                 SPECIAL EVENT
                             </span>
+
                             <span class="treasure-time">
                                 09:40 ~
                             </span>
                         </div>
+
                         <h4>교내 전체 보물찾기 진행 중!</h4>
+
                         <p>
                             교내 곳곳에 숨겨진 보물을 찾아보세요.
                             보물을 찾은 학생에게는
                             <strong>문화상품권</strong>을 드립니다!
                         </p>
+
                     </div>
+
                 </article>
+
             </div>
         </section>
+
     </main>
+
     <!-- 푸터 -->
     <footer>
         <span>★ BIG STAR FESTIVAL</span>
         <span>DAECHEON HIGH SCHOOL · 2026</span>
     </footer>
+
 </div>
+
 <!-- ==========================================
      부스 운영진 로그인 모달
 ========================================== -->
 <div class="modal-backdrop" id="loginModal" hidden>
+
     <section
         class="login-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modalTitle"
     >
+
         <button
             class="modal-close"
             id="closeModal"
             aria-label="닫기"
         >×</button>
+
         <span class="eyebrow">BOOTH MANAGER</span>
+
         <h2 id="modalTitle">운영진 로그인</h2>
+
         <p class="modal-booth-name" id="modalBoothName"></p>
+
         <form id="loginForm">
+
             <label for="passwordInput">운영진 비밀번호</label>
+
             <input
                 id="passwordInput"
                 type="password"
@@ -346,41 +442,71 @@
                 required
                 autocomplete="off"
             >
+
             <p class="login-error" id="loginError"></p>
+
             <button class="primary-button" type="submit">
                 로그인
             </button>
+
         </form>
+
         <div class="status-editor" id="statusEditor" hidden>
+
             <p>현재 혼잡도를 선택하세요.</p>
+
             <div class="status-options">
+
                 <button data-status="여유">
                     <i class="dot relaxed"></i>여유
                 </button>
+
                 <button data-status="보통">
                     <i class="dot normal"></i>보통
                 </button>
+
                 <button data-status="혼잡">
                     <i class="dot crowded"></i>혼잡
                 </button>
+
             </div>
+
             <p class="save-message" id="saveMessage"></p>
+
         </div>
+
         <p class="security-warning">
             혼잡도 변경 시 서버에서 운영진 비밀번호를 확인합니다.
         </p>
+
     </section>
 </div>
+
 <!-- ==========================================
-     장기자랑 관리자 로그인 버튼
+     관리자 버튼 영역
 ========================================== -->
-<button
-    id="performanceAdminButton"
-    class="performance-admin-button"
-    type="button"
->
-    관리자 로그인
-</button>
+<div class="admin-button-group">
+
+    <!-- 장기자랑 관리자 버튼 -->
+    <button
+        id="performanceAdminButton"
+        class="performance-admin-button"
+        type="button"
+    >
+        장기자랑 관리자 로그인
+    </button>
+
+    <!-- 공지 관리자 버튼 -->
+    <button
+        id="noticeAdminButton"
+        class="performance-admin-button notice-admin-button"
+        type="button"
+    >
+        공지 관리자 로그인
+    </button>
+
+</div>
+
 <!-- ==========================================
      장기자랑 관리자 로그인 모달
 ========================================== -->
@@ -389,27 +515,35 @@
     id="performanceAdminModal"
     hidden
 >
+
     <section
         class="login-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="performanceAdminTitle"
     >
+
         <button
             class="modal-close"
             id="closePerformanceAdminModal"
             aria-label="닫기"
             type="button"
         >×</button>
+
         <span class="eyebrow">PERFORMANCE ADMIN</span>
+
         <h2 id="performanceAdminTitle">장기자랑 관리자</h2>
+
         <p class="modal-booth-name">
             관리자 인증 후 공연 진행 상태를 변경할 수 있습니다.
         </p>
+
         <form id="performanceAdminForm">
+
             <label for="performanceAdminPassword">
                 관리자 비밀번호
             </label>
+
             <input
                 id="performanceAdminPassword"
                 type="password"
@@ -418,15 +552,84 @@
                 required
                 autocomplete="off"
             >
+
             <p
                 class="login-error"
                 id="performanceAdminError"
             ></p>
+
             <button class="primary-button" type="submit">
                 관리자 로그인
             </button>
+
         </form>
+
     </section>
 </div>
+
+<!-- ==========================================
+     공지 관리자 로그인 모달
+========================================== -->
+<div
+    class="modal-backdrop"
+    id="noticeAdminModal"
+    hidden
+>
+
+    <section
+        class="login-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="noticeAdminTitle"
+    >
+
+        <button
+            class="modal-close"
+            id="closeNoticeAdminModal"
+            aria-label="닫기"
+            type="button"
+        >×</button>
+
+        <span class="eyebrow">NOTICE ADMIN</span>
+
+        <h2 id="noticeAdminTitle">
+            공지 관리자
+        </h2>
+
+        <p class="modal-booth-name">
+            관리자 인증 후 전체 공지를 작성하고 관리할 수 있습니다.
+        </p>
+
+        <form id="noticeAdminForm">
+
+            <label for="noticeAdminPassword">
+                관리자 비밀번호
+            </label>
+
+            <input
+                id="noticeAdminPassword"
+                type="password"
+                placeholder="비밀번호 입력"
+                required
+                autocomplete="off"
+            >
+
+            <p
+                class="login-error"
+                id="noticeAdminError"
+            ></p>
+
+            <button
+                class="primary-button"
+                type="submit"
+            >
+                공지 관리자 로그인
+            </button>
+
+        </form>
+
+    </section>
+</div>
+
 </body>
 </html>
