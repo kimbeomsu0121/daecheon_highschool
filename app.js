@@ -1,7 +1,10 @@
 const SUPABASE_URL = "https://ltpjjqqidhupdqprhbpr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_-dJ96TnPhkgbQkhilW1aWQ_mykcINwW";
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
 const BOOTHS = [
 {id:"b01",floor:"3층",location:"1-3",club:"평론이 체질 (영화 평론)",name:"단편 영화 상영회 & 비평문 쓰기",categories:["시상", "참가 선물"]},
@@ -43,35 +46,47 @@ const BOOTHS = [
 ];
 
 const state = {
-    floor:"전체",
-    categories:[],
-    crowd:"전체",
-    search:"",
-    booth:null,
-    password:"",
-    statuses:{},
-    updatedAt:{},
-    currentPerformance:null,
-    performanceAdminPassword:"",
-    performanceAdminLoggedIn:false
+    floor: "전체",
+    categories: [],
+    crowd: "전체",
+    search: "",
+    booth: null,
+    password: "",
+    statuses: {},
+    updatedAt: {},
+
+    currentPerformance: null,
+    performanceAdminPassword: "",
+    performanceAdminLoggedIn: false,
+
+    // 공지 관리자 상태
+    noticeAdminPassword: "",
+    noticeAdminLoggedIn: false,
+    notices: [],
+    editingNoticeId: null
 };
 
 const $ = selector => document.querySelector(selector);
 
-const esc = value => String(value).replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
+const esc = value => String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
 }[char]));
+
+/* ==========================================
+   부스 현황
+========================================== */
 
 function render() {
     const statuses = state.statuses;
     const query = state.search.trim().toLowerCase();
 
     const list = BOOTHS.filter(booth => {
-        const floorMatch = state.floor === "전체" || booth.floor === state.floor;
+        const floorMatch =
+            state.floor === "전체" || booth.floor === state.floor;
 
         const categoryMatch =
             state.categories.length === 0 ||
@@ -79,8 +94,14 @@ function render() {
                 booth.categories.includes(category)
             );
 
-        const crowdMatch = state.crowd === "전체" || statuses[booth.id] === state.crowd;
-        const searchMatch = `${booth.location} ${booth.club} ${booth.name} ${booth.floor}`.toLowerCase().includes(query);
+        const crowdMatch =
+            state.crowd === "전체" ||
+            statuses[booth.id] === state.crowd;
+
+        const searchMatch =
+            `${booth.location} ${booth.club} ${booth.name} ${booth.floor}`
+                .toLowerCase()
+                .includes(query);
 
         return floorMatch && categoryMatch && crowdMatch && searchMatch;
     });
@@ -94,52 +115,66 @@ function render() {
 
         const updatedText = updatedAt
             ? new Date(updatedAt).toLocaleString("ko-KR", {
-                timeZone:"Asia/Seoul",
-                hour:"2-digit",
-                minute:"2-digit",
-                second:"2-digit",
-                hour12:false
+                timeZone: "Asia/Seoul",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false
             })
             : "기록 없음";
 
-        const cls = status === "여유" ? "relaxed" :
-                    status === "보통" ? "normal" :
-                    status === "혼잡" ? "crowded" : "unknown";
+        const cls =
+            status === "여유" ? "relaxed" :
+            status === "보통" ? "normal" :
+            status === "혼잡" ? "crowded" : "unknown";
 
         return `
             <article class="booth-card">
                 <div class="card-meta">
-                    <span class="location-tag">${esc(booth.location)} · ${esc(booth.floor)}</span>
+                    <span class="location-tag">
+                        ${esc(booth.location)} · ${esc(booth.floor)}
+                    </span>
+
                     <span class="category-tags">
                         ${booth.categories.map(category =>
                             `<span class="category-tag">${esc(category)}</span>`
                         ).join("")}
                     </span>
                 </div>
+
                 <h3>${esc(booth.name)}</h3>
                 <p class="club-name">${esc(booth.club)}</p>
+
                 <div class="card-bottom">
                     <div class="status-info">
                         <span class="crowd-status">
                             <i class="dot ${cls}"></i>
                             ${esc(status || "정보 없음")}
                         </span>
-                        <span class="updated-time">${esc(updatedText)}</span>
+
+                        <span class="updated-time">
+                            ${esc(updatedText)}
+                        </span>
                     </div>
-                    <button class="login-link" data-login="${booth.id}">로그인 ↗</button>
+
+                    <button class="login-link" data-login="${booth.id}">
+                        로그인 ↗
+                    </button>
                 </div>
             </article>
         `;
     }).join("");
 }
 
-function chips(selector,value) {
+function chips(selector, value) {
     $(selector).querySelectorAll(".chip").forEach(button => {
-        button.classList.toggle("active",button.dataset.value === value);
+        button.classList.toggle(
+            "active",
+            button.dataset.value === value
+        );
     });
 }
 
-/* 카테고리 필터 버튼 상태 갱신 */
 function updateCategoryChips() {
     $("#categoryFilters").querySelectorAll(".chip").forEach(button => {
         const value = button.dataset.value;
@@ -148,17 +183,17 @@ function updateCategoryChips() {
             ? state.categories.length === 0
             : state.categories.includes(value);
 
-        button.classList.toggle("active",isActive);
+        button.classList.toggle("active", isActive);
     });
 }
 
 async function loadStatuses() {
-    const {data,error} = await supabaseClient
+    const { data, error } = await supabaseClient
         .from("booth_status")
         .select("booth_id,status,updated_at");
 
     if (error) {
-        console.error("혼잡도 불러오기 실패:",error);
+        console.error("혼잡도 불러오기 실패:", error);
         $("#boothGrid").innerHTML =
             '<p class="status-note">혼잡도 정보를 불러오지 못했습니다. 새로고침해 주세요.</p>';
         return;
@@ -174,24 +209,31 @@ async function loadStatuses() {
 
     state.statuses = statuses;
     state.updatedAt = updatedAt;
+
     render();
 }
 
 function subscribeRealtime() {
     supabaseClient
         .channel("booth-status-realtime")
-        .on("postgres_changes",{
-            event:"*",
-            schema:"public",
-            table:"booth_status"
-        },payload => {
+        .on("postgres_changes", {
+            event: "*",
+            schema: "public",
+            table: "booth_status"
+        }, payload => {
             const row = payload.new;
+
             if (!row || !row.booth_id) return;
 
-            if (row.updated_at) state.updatedAt[row.booth_id] = row.updated_at;
+            if (row.updated_at) {
+                state.updatedAt[row.booth_id] = row.updated_at;
+            }
 
-            if (row.status) state.statuses[row.booth_id] = row.status;
-            else delete state.statuses[row.booth_id];
+            if (row.status) {
+                state.statuses[row.booth_id] = row.status;
+            } else {
+                delete state.statuses[row.booth_id];
+            }
 
             render();
         })
@@ -205,59 +247,78 @@ function closeModal() {
     $("#passwordInput").value = "";
     $("#loginError").textContent = "";
     $("#saveMessage").textContent = "";
+
     state.booth = null;
     state.password = "";
 }
 
-async function updateStatus(status,button) {
+async function updateStatus(status, button) {
     if (!state.booth || !state.password) return;
 
     const originalText = button.textContent;
+
     button.disabled = true;
     button.textContent = "저장 중...";
     $("#saveMessage").textContent = "서버에 저장하고 있습니다.";
 
     try {
-        const {data,error} = await supabaseClient.functions.invoke(
+        const { data, error } = await supabaseClient.functions.invoke(
             "update-booth-status",
             {
-                body:{
-                    boothId:state.booth.id,
-                    password:state.password,
+                body: {
+                    boothId: state.booth.id,
+                    password: state.password,
                     status
                 }
             }
         );
 
         if (error) throw error;
-        if (!data || data.success !== true) throw new Error("서버 저장 확인 실패");
+
+        if (!data || data.success !== true) {
+            throw new Error("서버 저장 확인 실패");
+        }
 
         state.statuses[state.booth.id] = status;
         state.updatedAt[state.booth.id] = new Date().toISOString();
+
         render();
 
-        $("#saveMessage").textContent = `혼잡도가 '${status}'(으)로 저장되었습니다.`;
+        $("#saveMessage").textContent =
+            `혼잡도가 '${status}'(으)로 저장되었습니다.`;
+
         state.password = "";
+
         $("#loginForm").hidden = false;
         $("#statusEditor").hidden = true;
         $("#passwordInput").value = "";
-        $("#loginError").textContent = "저장 완료! 다시 변경하려면 비밀번호를 입력하세요.";
+
+        $("#loginError").textContent =
+            "저장 완료! 다시 변경하려면 비밀번호를 입력하세요.";
 
     } catch (error) {
-        console.error("혼잡도 저장 오류:",error);
-        $("#saveMessage").textContent = "저장 실패: 비밀번호 또는 서버 연결을 확인해 주세요.";
+        console.error("혼잡도 저장 오류:", error);
+
+        $("#saveMessage").textContent =
+            "저장 실패: 비밀번호 또는 서버 연결을 확인해 주세요.";
+
         $("#loginForm").hidden = false;
         $("#statusEditor").hidden = true;
         $("#passwordInput").value = "";
         $("#passwordInput").focus();
+
         state.password = "";
+
     } finally {
         button.disabled = false;
         button.textContent = originalText;
     }
 }
 
-/* 장기자랑 진행 상태 표시 */
+/* ==========================================
+   장기자랑 관리자
+========================================== */
+
 function renderPerformanceState() {
     document.body.classList.toggle(
         "performance-admin-mode",
@@ -277,9 +338,13 @@ function renderPerformanceState() {
 
         let label = "";
 
-        if (state.currentPerformance !== null && number === state.currentPerformance) {
+        if (
+            state.currentPerformance !== null &&
+            number === state.currentPerformance
+        ) {
             item.classList.add("is-current-performance");
             label = "현재 진행 중";
+
         } else if (
             state.currentPerformance !== null &&
             number === state.currentPerformance + 1
@@ -300,8 +365,8 @@ function renderPerformanceState() {
 
     if (adminButton) {
         adminButton.textContent = state.performanceAdminLoggedIn
-            ? "관리자 로그아웃"
-            : "관리자 로그인";
+            ? "장기자랑 관리자 로그아웃"
+            : "장기자랑 관리자 로그인";
 
         adminButton.classList.toggle(
             "is-logged-in",
@@ -310,16 +375,15 @@ function renderPerformanceState() {
     }
 }
 
-/* Supabase에서 공연 상태 불러오기 */
 async function loadPerformanceState() {
-    const {data,error} = await supabaseClient
+    const { data, error } = await supabaseClient
         .from("performance_state")
         .select("current_performance")
-        .eq("id",1)
+        .eq("id", 1)
         .single();
 
     if (error) {
-        console.error("장기자랑 진행 상태 불러오기 실패:",error);
+        console.error("장기자랑 진행 상태 불러오기 실패:", error);
         return;
     }
 
@@ -327,24 +391,25 @@ async function loadPerformanceState() {
     renderPerformanceState();
 }
 
-/* 공연 상태 실시간 구독 */
 function subscribePerformanceRealtime() {
     supabaseClient
         .channel("performance-state-realtime")
-        .on("postgres_changes",{
-            event:"*",
-            schema:"public",
-            table:"performance_state",
-            filter:"id=eq.1"
-        },payload => {
+        .on("postgres_changes", {
+            event: "*",
+            schema: "public",
+            table: "performance_state",
+            filter: "id=eq.1"
+        }, payload => {
             const row = payload.new;
             if (!row) return;
 
-            state.currentPerformance = row.current_performance ?? null;
+            state.currentPerformance =
+                row.current_performance ?? null;
+
             renderPerformanceState();
         })
         .subscribe(status => {
-            console.log("Performance Realtime:",status);
+            console.log("Performance Realtime:", status);
         });
 }
 
@@ -357,28 +422,31 @@ function closePerformanceAdminModal() {
 function logoutPerformanceAdmin() {
     state.performanceAdminLoggedIn = false;
     state.performanceAdminPassword = "";
+
     renderPerformanceState();
 }
 
 async function loginPerformanceAdmin(password) {
-    const button = $("#performanceAdminForm").querySelector("button[type='submit']");
+    const button = $("#performanceAdminForm")
+        .querySelector("button[type='submit']");
 
     button.disabled = true;
     button.textContent = "확인 중...";
     $("#performanceAdminError").textContent = "";
 
     try {
-        const {data,error} = await supabaseClient.functions.invoke(
+        const { data, error } = await supabaseClient.functions.invoke(
             "update-performance",
             {
-                body:{
+                body: {
                     password,
-                    performanceNumber:state.currentPerformance
+                    performanceNumber: state.currentPerformance
                 }
             }
         );
 
         if (error) throw error;
+
         if (!data || data.success !== true) {
             throw new Error(data?.message || "관리자 인증 실패");
         }
@@ -390,37 +458,43 @@ async function loginPerformanceAdmin(password) {
         renderPerformanceState();
 
     } catch (error) {
-        console.error("관리자 로그인 오류:",error);
+        console.error("관리자 로그인 오류:", error);
+
         $("#performanceAdminError").textContent =
             "비밀번호가 올바르지 않거나 서버 연결에 실패했습니다.";
+
     } finally {
         button.disabled = false;
         button.textContent = "관리자 로그인";
     }
 }
 
-/* 공연 선택 및 초기화 */
-async function setCurrentPerformance(performanceNumber,item) {
-    if (!state.performanceAdminLoggedIn || !state.performanceAdminPassword) return;
+async function setCurrentPerformance(performanceNumber, item) {
+    if (
+        !state.performanceAdminLoggedIn ||
+        !state.performanceAdminPassword
+    ) return;
 
-    const nextValue = state.currentPerformance === performanceNumber
-        ? null
-        : performanceNumber;
+    const nextValue =
+        state.currentPerformance === performanceNumber
+            ? null
+            : performanceNumber;
 
     if (item) item.classList.add("is-saving-performance");
 
     try {
-        const {data,error} = await supabaseClient.functions.invoke(
+        const { data, error } = await supabaseClient.functions.invoke(
             "update-performance",
             {
-                body:{
-                    password:state.performanceAdminPassword,
-                    performanceNumber:nextValue
+                body: {
+                    password: state.performanceAdminPassword,
+                    performanceNumber: nextValue
                 }
             }
         );
 
         if (error) throw error;
+
         if (!data || data.success !== true) {
             throw new Error(data?.message || "공연 상태 저장 실패");
         }
@@ -429,26 +503,458 @@ async function setCurrentPerformance(performanceNumber,item) {
         renderPerformanceState();
 
     } catch (error) {
-        console.error("공연 상태 변경 오류:",error);
-        alert("공연 진행 상태를 저장하지 못했습니다. 연결 상태를 확인해 주세요.");
+        console.error("공연 상태 변경 오류:", error);
+
+        alert(
+            "공연 진행 상태를 저장하지 못했습니다. 연결 상태를 확인해 주세요."
+        );
+
     } finally {
         if (item) item.classList.remove("is-saving-performance");
     }
 }
 
-/* 초기화 */
+/* ==========================================
+   공지 관리자
+========================================== */
+
+function closeNoticeAdminModal() {
+    $("#noticeAdminModal").hidden = true;
+    $("#noticeAdminPassword").value = "";
+    $("#noticeAdminError").textContent = "";
+}
+
+function renderNoticeAdminButton() {
+    const button = $("#noticeAdminButton");
+
+    if (!button) return;
+
+    button.textContent = state.noticeAdminLoggedIn
+        ? "공지 관리자 로그아웃"
+        : "공지 관리자 로그인";
+
+    button.classList.toggle(
+        "is-logged-in",
+        state.noticeAdminLoggedIn
+    );
+
+    document.body.classList.toggle(
+        "notice-admin-mode",
+        state.noticeAdminLoggedIn
+    );
+}
+
+async function loginNoticeAdmin(password) {
+    const button = $("#noticeAdminForm")
+        .querySelector("button[type='submit']");
+
+    button.disabled = true;
+    button.textContent = "인증 중...";
+
+    $("#noticeAdminError").textContent = "";
+
+    try {
+        const { data, error } = await supabaseClient.functions.invoke(
+            "manage-notices",
+            {
+                body: {
+                    action: "verify",
+                    password
+                }
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data || data.success !== true) {
+            throw new Error("관리자 인증 실패");
+        }
+
+        state.noticeAdminPassword = password;
+        state.noticeAdminLoggedIn = true;
+
+        closeNoticeAdminModal();
+        renderNoticeAdminButton();
+        renderNoticeManagement();
+
+    } catch (error) {
+        console.error("공지 관리자 로그인 오류:", error);
+
+        $("#noticeAdminError").textContent =
+            "비밀번호가 올바르지 않거나 서버 연결에 실패했습니다.";
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "공지 관리자 로그인";
+    }
+}
+
+function logoutNoticeAdmin() {
+    state.noticeAdminLoggedIn = false;
+    state.noticeAdminPassword = "";
+    state.editingNoticeId = null;
+
+    renderNoticeAdminButton();
+    renderNoticeManagement();
+}
+
+async function callNoticeFunction(action, extra = {}) {
+    if (!state.noticeAdminLoggedIn || !state.noticeAdminPassword) {
+        throw new Error("공지 관리자 로그인이 필요합니다.");
+    }
+
+    const { data, error } = await supabaseClient.functions.invoke(
+        "manage-notices",
+        {
+            body: {
+                action,
+                password: state.noticeAdminPassword,
+                ...extra
+            }
+        }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.success !== true) {
+        throw new Error(
+            data?.message || "공지 처리에 실패했습니다."
+        );
+    }
+
+    return data;
+}
+
+/* 새 공지 불러오기 */
+async function loadNotices() {
+    const { data, error } = await supabaseClient
+        .from("festival_notices")
+        .select("id,title,content,created_at,updated_at")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("공지 불러오기 실패:", error);
+
+        const message = $("#noticeLoadError");
+
+        if (message) {
+            message.textContent =
+                "새 공지를 불러오지 못했습니다. 새로고침해 주세요.";
+        }
+
+        return;
+    }
+
+    state.notices = data || [];
+    renderNoticeManagement();
+}
+
+/* 새 공지 카드 HTML */
+function createNoticeCard(notice, index) {
+    const adminControls = state.noticeAdminLoggedIn
+        ? `
+            <div class="notice-admin-actions">
+                <button
+                    type="button"
+                    class="notice-edit-button"
+                    data-notice-edit="${esc(notice.id)}"
+                >수정</button>
+
+                <button
+                    type="button"
+                    class="notice-delete-button"
+                    data-notice-delete="${esc(notice.id)}"
+                >삭제</button>
+            </div>
+        `
+        : "";
+
+    return `
+        <article class="notice-card notice-card-dynamic">
+
+            <div class="notice-card-top">
+                <span class="notice-category">
+                    FESTIVAL NOTICE
+                </span>
+
+                <span class="notice-number">
+                    NEW NOTICE ${String(index + 1).padStart(2, "0")}
+                </span>
+            </div>
+
+            <h3>${esc(notice.title)}</h3>
+
+            <p class="notice-description notice-dynamic-content">${esc(notice.content)}</p>
+
+            <div class="notice-dynamic-date">
+                작성일 ${esc(new Date(notice.created_at).toLocaleString("ko-KR", {
+                    timeZone: "Asia/Seoul",
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false
+                }))}
+            </div>
+
+            ${adminControls}
+
+        </article>
+    `;
+}
+
+/* 공지 작성 폼 및 목록 표시 */
+function renderNoticeManagement() {
+    const noticeList = $("#noticeList");
+
+    if (!noticeList) return;
+
+    // 관리자 작성 공지 카드만 새로 렌더링
+    const oldDynamic = noticeList.querySelectorAll(
+        ".notice-card-dynamic"
+    );
+
+    oldDynamic.forEach(card => card.remove());
+
+    // 기존 공지 2개 앞에 새 공지 삽입
+    const dynamicHTML = state.notices
+        .map((notice, index) => createNoticeCard(notice, index))
+        .join("");
+
+    noticeList.insertAdjacentHTML("afterbegin", dynamicHTML);
+
+    // 관리자 전용 작성 영역
+    let adminArea = $("#noticeAdminArea");
+
+    if (!state.noticeAdminLoggedIn) {
+        if (adminArea) adminArea.remove();
+        return;
+    }
+
+    if (!adminArea) {
+        adminArea = document.createElement("section");
+        adminArea.id = "noticeAdminArea";
+        adminArea.className = "notice-admin-area";
+
+        noticeList.parentNode.insertBefore(adminArea, noticeList);
+    }
+
+    const remaining = Math.max(0, 5 - state.notices.length);
+    const editingNotice = state.notices.find(
+        notice => notice.id === state.editingNoticeId
+    );
+
+    adminArea.innerHTML = `
+        <div class="notice-admin-heading">
+            <div>
+                <span class="eyebrow">NOTICE MANAGEMENT</span>
+                <h3>공지 관리</h3>
+            </div>
+
+            <span class="notice-limit">
+                등록 가능 ${remaining} / 5개
+            </span>
+        </div>
+
+        <form id="noticeWriteForm" class="notice-write-form">
+
+            <label for="noticeTitleInput">공지 제목</label>
+
+            <input
+                id="noticeTitleInput"
+                type="text"
+                maxlength="100"
+                placeholder="공지 제목을 입력하세요."
+                value="${editingNotice ? esc(editingNotice.title) : ""}"
+                required
+            >
+
+            <label for="noticeContentInput">공지 내용</label>
+
+            <textarea
+                id="noticeContentInput"
+                maxlength="3000"
+                rows="5"
+                placeholder="공지 내용을 입력하세요."
+                required
+            >${editingNotice ? esc(editingNotice.content) : ""}</textarea>
+
+            <div class="notice-write-footer">
+                <span class="notice-write-count">
+                    제목 최대 100자 · 내용 최대 3000자
+                </span>
+
+                <div class="notice-write-buttons">
+                    ${
+                        editingNotice
+                            ? `
+                                <button
+                                    type="button"
+                                    id="cancelNoticeEdit"
+                                    class="notice-cancel-button"
+                                >수정 취소</button>
+
+                                <button
+                                    type="submit"
+                                    class="notice-submit-button"
+                                >수정 완료</button>
+                            `
+                            : `
+                                <button
+                                    type="submit"
+                                    class="notice-submit-button"
+                                    ${remaining === 0 ? "disabled" : ""}
+                                >공지 등록</button>
+                            `
+                    }
+                </div>
+            </div>
+
+            <p id="noticeWriteMessage" class="notice-write-message"></p>
+
+        </form>
+    `;
+
+    if (editingNotice) {
+        $("#noticeTitleInput").focus();
+    }
+}
+
+/* 공지 등록 또는 수정 */
+async function submitNotice(event) {
+    event.preventDefault();
+
+    if (!state.noticeAdminLoggedIn) return;
+
+    const title = $("#noticeTitleInput").value.trim();
+    const content = $("#noticeContentInput").value.trim();
+    const message = $("#noticeWriteMessage");
+    const submitButton = $("#noticeWriteForm")
+        .querySelector("button[type='submit']");
+
+    if (!title || !content) {
+        message.textContent = "제목과 내용을 모두 입력해 주세요.";
+        return;
+    }
+
+    if (title.length > 100 || content.length > 3000) {
+        message.textContent = "입력 가능한 글자 수를 확인해 주세요.";
+        return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "저장 중...";
+
+    try {
+        if (state.editingNoticeId) {
+            await callNoticeFunction("update", {
+                id: state.editingNoticeId,
+                title,
+                content
+            });
+
+            state.editingNoticeId = null;
+
+            alert("공지가 수정되었습니다.");
+
+        } else {
+            await callNoticeFunction("create", {
+                title,
+                content
+            });
+
+            alert("새 공지가 등록되었습니다.");
+        }
+
+        await loadNotices();
+
+    } catch (error) {
+        console.error("공지 저장 오류:", error);
+
+        message.textContent =
+            error.message || "공지 저장에 실패했습니다.";
+
+        submitButton.disabled = false;
+        submitButton.textContent =
+            state.editingNoticeId ? "수정 완료" : "공지 등록";
+    }
+}
+
+/* 공지 수정 시작 */
+function editNotice(id) {
+    if (!state.noticeAdminLoggedIn) return;
+
+    const notice = state.notices.find(
+        item => item.id === id
+    );
+
+    if (!notice) return;
+
+    state.editingNoticeId = id;
+
+    renderNoticeManagement();
+
+    $("#noticeAdminArea").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+/* 공지 삭제 */
+async function deleteNotice(id) {
+    if (!state.noticeAdminLoggedIn) return;
+
+    const notice = state.notices.find(
+        item => item.id === id
+    );
+
+    if (!notice) return;
+
+    const confirmed = confirm(
+        `"${notice.title}" 공지를 삭제하시겠습니까?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+        await callNoticeFunction("delete", { id });
+
+        if (state.editingNoticeId === id) {
+            state.editingNoticeId = null;
+        }
+
+        await loadNotices();
+
+        alert("공지가 삭제되었습니다.");
+
+    } catch (error) {
+        console.error("공지 삭제 오류:", error);
+
+        alert(
+            error.message || "공지 삭제에 실패했습니다."
+        );
+    }
+}
+
+/* ==========================================
+   초기화
+========================================== */
+
 async function init() {
+
     /* 층수 필터 */
     $("#floorFilters").onclick = event => {
         const button = event.target.closest(".chip");
         if (!button) return;
 
         state.floor = button.dataset.value;
-        chips("#floorFilters",state.floor);
+
+        chips("#floorFilters", state.floor);
         render();
     };
 
-    /* 카테고리 다중 선택 필터 */
+    /* 카테고리 다중 선택 */
     $("#categoryFilters").onclick = event => {
         const button = event.target.closest(".chip");
         if (!button) return;
@@ -457,10 +963,12 @@ async function init() {
 
         if (value === "전체") {
             state.categories = [];
+
         } else if (state.categories.includes(value)) {
             state.categories = state.categories.filter(
                 category => category !== value
             );
+
         } else {
             state.categories.push(value);
         }
@@ -475,7 +983,8 @@ async function init() {
         if (!button) return;
 
         state.crowd = button.dataset.value;
-        chips("#crowdFilters",state.crowd);
+
+        chips("#crowdFilters", state.crowd);
         render();
     };
 
@@ -490,7 +999,9 @@ async function init() {
         const button = event.target.closest("[data-login]");
         if (!button) return;
 
-        state.booth = BOOTHS.find(booth => booth.id === button.dataset.login);
+        state.booth = BOOTHS.find(
+            booth => booth.id === button.dataset.login
+        );
 
         $("#modalBoothName").textContent =
             `${state.booth.name} · ${state.booth.location}`;
@@ -500,6 +1011,7 @@ async function init() {
         $("#passwordInput").value = "";
         $("#loginError").textContent = "";
         $("#saveMessage").textContent = "";
+
         $("#loginModal").hidden = false;
         $("#passwordInput").focus();
     };
@@ -511,13 +1023,16 @@ async function init() {
         const password = $("#passwordInput").value;
 
         if (!/^\d{4}$/.test(password)) {
-            $("#loginError").textContent = "비밀번호는 숫자 4자리로 입력해 주세요.";
+            $("#loginError").textContent =
+                "비밀번호는 숫자 4자리로 입력해 주세요.";
             return;
         }
 
         state.password = password;
+
         $("#loginForm").hidden = true;
         $("#statusEditor").hidden = false;
+
         $("#saveMessage").textContent =
             "혼잡도를 선택하면 서버에서 비밀번호를 확인합니다.";
     };
@@ -527,29 +1042,24 @@ async function init() {
         const button = event.target.closest("[data-status]");
         if (!button || !state.booth) return;
 
-        updateStatus(button.dataset.status,button);
+        updateStatus(button.dataset.status, button);
     };
 
     $("#closeModal").onclick = closeModal;
 
     $("#loginModal").onclick = event => {
-        if (event.target === $("#loginModal")) closeModal();
-    };
-
-    document.onkeydown = event => {
-        if (event.key === "Escape") {
+        if (event.target === $("#loginModal")) {
             closeModal();
-            closePerformanceAdminModal();
         }
     };
 
-    /* 메인 탭 - 3개 패널 전환 */
+    /* 메인 탭 */
     document.querySelectorAll(".main-tab").forEach(tab => {
         tab.onclick = () => {
             const selectedTab = tab.dataset.tab;
 
             document.querySelectorAll(".main-tab").forEach(item => {
-                item.classList.toggle("active",item === tab);
+                item.classList.toggle("active", item === tab);
             });
 
             $("#boothsPanel").hidden = selectedTab !== "booths";
@@ -561,6 +1071,7 @@ async function init() {
     /* 다크모드 */
     $("#themeToggle").onclick = () => {
         const dark = document.body.classList.toggle("dark");
+
         $("#themeToggle").textContent = dark ? "☼" : "☾";
 
         localStorage.setItem(
@@ -569,7 +1080,9 @@ async function init() {
         );
     };
 
-    if (localStorage.getItem("daechon-bigstar-theme") === "dark") {
+    if (
+        localStorage.getItem("daechon-bigstar-theme") === "dark"
+    ) {
         document.body.classList.add("dark");
         $("#themeToggle").textContent = "☀";
     }
@@ -584,10 +1097,12 @@ async function init() {
         $("#performanceAdminModal").hidden = false;
         $("#performanceAdminPassword").value = "";
         $("#performanceAdminError").textContent = "";
+
         $("#performanceAdminPassword").focus();
     };
 
-    $("#closePerformanceAdminModal").onclick = closePerformanceAdminModal;
+    $("#closePerformanceAdminModal").onclick =
+        closePerformanceAdminModal;
 
     $("#performanceAdminModal").onclick = event => {
         if (event.target === $("#performanceAdminModal")) {
@@ -597,26 +1112,123 @@ async function init() {
 
     $("#performanceAdminForm").onsubmit = async event => {
         event.preventDefault();
-        await loginPerformanceAdmin($("#performanceAdminPassword").value);
+
+        await loginPerformanceAdmin(
+            $("#performanceAdminPassword").value
+        );
     };
 
-    /* 일반 사용자는 공연을 눌러도 아무 동작 없음 */
+    /* 장기자랑 공연 선택 */
     $("#talentPanel").onclick = event => {
         const item = event.target.closest("[data-performance]");
 
         if (!item || !state.performanceAdminLoggedIn) return;
 
-        setCurrentPerformance(Number(item.dataset.performance),item);
+        setCurrentPerformance(
+            Number(item.dataset.performance),
+            item
+        );
     };
 
+    /* ======================================
+       공지 관리자 로그인 및 로그아웃
+    ====================================== */
+
+    $("#noticeAdminButton").onclick = () => {
+        if (state.noticeAdminLoggedIn) {
+            const confirmed = confirm(
+                "공지 관리자에서 로그아웃하시겠습니까?"
+            );
+
+            if (confirmed) {
+                logoutNoticeAdmin();
+            }
+
+            return;
+        }
+
+        $("#noticeAdminModal").hidden = false;
+        $("#noticeAdminPassword").value = "";
+        $("#noticeAdminError").textContent = "";
+
+        $("#noticeAdminPassword").focus();
+    };
+
+    $("#closeNoticeAdminModal").onclick =
+        closeNoticeAdminModal;
+
+    $("#noticeAdminModal").onclick = event => {
+        if (event.target === $("#noticeAdminModal")) {
+            closeNoticeAdminModal();
+        }
+    };
+
+    $("#noticeAdminForm").onsubmit = async event => {
+        event.preventDefault();
+
+        await loginNoticeAdmin(
+            $("#noticeAdminPassword").value
+        );
+    };
+
+    /* 공지 작성 폼 */
+    $("#noticePanel").addEventListener("submit", event => {
+        if (event.target.id !== "noticeWriteForm") return;
+
+        submitNotice(event);
+    });
+
+    /* 공지 수정·삭제·수정 취소 */
+    $("#noticePanel").addEventListener("click", event => {
+        const editButton = event.target.closest(
+            "[data-notice-edit]"
+        );
+
+        if (editButton) {
+            editNotice(editButton.dataset.noticeEdit);
+            return;
+        }
+
+        const deleteButton = event.target.closest(
+            "[data-notice-delete]"
+        );
+
+        if (deleteButton) {
+            deleteNotice(deleteButton.dataset.noticeDelete);
+            return;
+        }
+
+        if (event.target.closest("#cancelNoticeEdit")) {
+            state.editingNoticeId = null;
+            renderNoticeManagement();
+        }
+    });
+
+    /* ESC로 모달 닫기 */
+    document.onkeydown = event => {
+        if (event.key === "Escape") {
+            closeModal();
+            closePerformanceAdminModal();
+            closeNoticeAdminModal();
+        }
+    };
+
+    /* 최초 화면 렌더링 */
     render();
     updateCategoryChips();
 
+    renderPerformanceState();
+    renderNoticeAdminButton();
+    renderNoticeManagement();
+
+    /* 서버 데이터 불러오기 */
     await loadStatuses();
     subscribeRealtime();
 
     await loadPerformanceState();
     subscribePerformanceRealtime();
+
+    await loadNotices();
 }
 
-document.addEventListener("DOMContentLoaded",init);
+document.addEventListener("DOMContentLoaded", init);
