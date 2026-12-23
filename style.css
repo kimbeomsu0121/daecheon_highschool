@@ -1507,3 +1507,107 @@ footer {
         padding: 8px 13px;
     }
 }
+
+/* ==========================================
+   전체 공지 새 알림 표시
+========================================== */
+
+/* 공지 탭의 알림 위치 기준 */
+.main-tab[data-tab="notice"] {
+    position: relative;
+}
+
+/* 빨간 알림 점 기본 상태 */
+.main-tab[data-tab="notice"] .notice-alert-dot {
+    display: none;
+    position: absolute;
+    top: -3px;
+    right: -10px;
+
+    width: 9px;
+    height: 9px;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: #ff354f;
+
+    box-shadow:
+        0 0 5px rgba(255, 53, 79, .95),
+        0 0 12px rgba(255, 53, 79, .65);
+
+    pointer-events: none;
+}
+
+/* 새 공지가 있을 때 표시 */
+.main-tab[data-tab="notice"] .notice-alert-dot.is-visible {
+    display: block;
+    animation: noticeAlertPulse 1.5s ease-in-out infinite;
+}
+
+/* 빨간 불빛 점멸 효과 */
+@keyframes noticeAlertPulse {
+    0%, 100% {
+        opacity: 1;
+
+        box-shadow:
+            0 0 5px rgba(255, 53, 79, .95),
+            0 0 12px rgba(255, 53, 79, .65);
+    }
+
+    50% {
+        opacity: .55;
+
+        box-shadow:
+            0 0 2px rgba(255, 53, 79, .5),
+            0 0 5px rgba(255, 53, 79, .3);
+    }
+}
+
+/* ==========================================
+   공지 본문 가독성 개선
+========================================== */
+
+/* 기존 공지와 관리자 작성 공지 공통 */
+.notice-description,
+.notice-dynamic-content {
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 2;
+}
+
+/* 공지 내부 상세 설명 */
+.notice-treasure p {
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.9;
+}
+
+/* 모바일에서도 본문 가독성 유지 */
+@media(max-width:560px) {
+
+    .notice-description,
+    .notice-dynamic-content {
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.9;
+    }
+
+    .notice-treasure p {
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.9;
+    }
+}
+
+/* 사용자가 애니메이션 감소를 설정한 경우 */
+@media (prefers-reduced-motion: reduce) {
+    .main-tab[data-tab="notice"] .notice-alert-dot.is-visible {
+        animation: none;
+    }
+}
