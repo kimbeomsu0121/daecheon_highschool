@@ -63,7 +63,11 @@ const state = {
     noticeAdminPassword: "",
     noticeAdminLoggedIn: false,
     notices: [],
-    editingNoticeId: null
+    editingNoticeId: null,
+
+    // 새 공지 알림 상태
+    noticeLastSeen: localStorage.getItem("festivalNoticeLastSeen") || "",
+    noticeHasUnread: false
 };
 
 const $ = selector => document.querySelector(selector);
@@ -625,6 +629,82 @@ async function callNoticeFunction(action, extra = {}) {
     return data;
 }
 
+/* ==========================================
+   새 공지 알림
+========================================== */
+
+/* 새 공지 알림 표시 여부 갱신 */
+function updateNoticeAlert() {
+    const dot = $("#noticeAlertDot");
+
+    if (!dot) return;
+
+    const latestNotice = state.notices[0];
+
+    if (!latestNotice) {
+        state.noticeHasUnread = false;
+        dot.classList.remove("is-visible");
+        return;
+    }
+
+    const latestTime = new Date(latestNotice.created_at).getTime();
+
+    const lastSeenTime = state.noticeLastSeen
+        ? new Date(state.noticeLastSeen).getTime()
+        : 0;
+
+    state.noticeHasUnread =
+        Number.isFinite(latestTime) &&
+        latestTime > lastSeenTime;
+
+    dot.classList.toggle(
+        "is-visible",
+        state.noticeHasUnread
+    );
+}
+
+/* 공지 탭을 열었을 때 읽음 처리 */
+function markNoticesAsSeen() {
+    const latestNotice = state.notices[0];
+
+    if (!latestNotice) {
+        state.noticeHasUnread = false;
+        updateNoticeAlert();
+        return;
+    }
+
+    state.noticeLastSeen = latestNotice.created_at;
+
+    localStorage.setItem(
+        "festivalNoticeLastSeen",
+        latestNotice.created_at
+    );
+
+    state.noticeHasUnread = false;
+
+    updateNoticeAlert();
+}
+
+/* 새 공지 등록·수정·삭제 실시간 감지 */
+function subscribeNoticeRealtime() {
+    supabaseClient
+        .channel("festival-notices-realtime")
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "festival_notices"
+            },
+            async () => {
+                await loadNotices();
+            }
+        )
+        .subscribe(status => {
+            console.log("Notice Realtime:", status);
+        });
+}
+
 /* 새 공지 불러오기 */
 async function loadNotices() {
     const { data, error } = await supabaseClient
@@ -647,6 +727,13 @@ async function loadNotices() {
 
     state.notices = data || [];
     renderNoticeManagement();
+
+    updateNoticeAlert();
+
+    /* 공지 탭을 열어둔 상태라면 새 공지를 자동으로 읽음 처리 */
+    if (!$("#noticePanel").hidden) {
+        markNoticesAsSeen();
+    }
 }
 
 /* 새 공지 카드 HTML */
@@ -1065,6 +1152,11 @@ async function init() {
             $("#boothsPanel").hidden = selectedTab !== "booths";
             $("#talentPanel").hidden = selectedTab !== "talent";
             $("#noticePanel").hidden = selectedTab !== "notice";
+
+            /* 전체 공지 탭을 열면 읽음 처리 */
+            if (selectedTab === "notice") {
+                markNoticesAsSeen();
+            }
         };
     });
 
@@ -1228,6 +1320,8 @@ async function init() {
     await loadPerformanceState();
     subscribePerformanceRealtime();
 
+    /* 공지 실시간 구독 후 최초 데이터 불러오기 */
+    subscribeNoticeRealtime();
     await loadNotices();
 }
 
