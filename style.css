@@ -27,7 +27,6 @@ body.dark {
     --accentdark: #E1BB79;
     --hero: #111316;
     --shadow: 0 14px 35px rgba(0, 0, 0, .3);
-
     --green: #62B783;
     --yellow: #E0B34F;
     --red: #E4776E;
@@ -46,12 +45,18 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
     font: inherit;
 }
 
 button {
     cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: .45;
 }
 
 .site-shell {
@@ -60,7 +65,9 @@ button {
     padding: 0 34px;
 }
 
-/* 헤더 */
+/* ==========================================
+   헤더
+========================================== */
 
 .topbar {
     height: 82px;
@@ -122,7 +129,9 @@ button {
     font-size: 19px;
 }
 
-/* 메인 히어로 */
+/* ==========================================
+   메인 히어로
+========================================== */
 
 .hero {
     position: relative;
@@ -207,7 +216,9 @@ button {
     color: #d5b26f;
 }
 
-/* 메인 탭 */
+/* ==========================================
+   메인 탭
+========================================== */
 
 .main-tabs {
     display: flex;
@@ -245,7 +256,9 @@ button {
     background: var(--accent);
 }
 
-/* 패널 및 섹션 */
+/* ==========================================
+   패널 및 섹션
+========================================== */
 
 .panel {
     padding: 36px 0 55px;
@@ -272,7 +285,9 @@ button {
     margin: 0;
 }
 
-/* 필터 */
+/* ==========================================
+   필터
+========================================== */
 
 .filter-area {
     display: flex;
@@ -318,7 +333,9 @@ button {
     color: white;
 }
 
-/* 검색 및 결과 */
+/* ==========================================
+   검색 및 결과
+========================================== */
 
 .list-toolbar {
     display: flex;
@@ -361,7 +378,9 @@ button {
     font-size: 12px;
 }
 
-/* 부스 카드 */
+/* ==========================================
+   부스 카드
+========================================== */
 
 .booth-grid {
     display: grid;
@@ -397,8 +416,6 @@ button {
     color: var(--muted);
     flex-shrink: 0;
 }
-
-/* 여러 종류의 카테고리 태그 */
 
 .category-tags {
     display: flex;
@@ -439,8 +456,6 @@ button {
     margin-top: auto;
     padding-top: 18px;
 }
-
-/* 혼잡도 및 마지막 업데이트 시간 */
 
 .status-info {
     display: flex;
@@ -529,9 +544,6 @@ button {
     padding: 27px 30px;
     background: var(--surface);
     border: 1px solid var(--line);
-}
-
-.schedule-card {
     border-top: 3px solid var(--accent);
 }
 
@@ -578,15 +590,11 @@ button {
     color: var(--accent);
 }
 
-/* 장기자랑 진행 상태 */
-
 .schedule-card li[data-performance] {
     position: relative;
     flex-wrap: wrap;
     transition: background .2s, border-color .2s, box-shadow .2s;
 }
-
-/* 현재 진행 중 - 소프트 에메랄드 */
 
 .schedule-card li.is-current-performance {
     background: rgba(101, 190, 151, 0.13) !important;
@@ -606,8 +614,6 @@ button {
     color: #39785A;
 }
 
-/* 다음 무대 - 소프트 라벤더 */
-
 .schedule-card li.is-next-performance {
     background: rgba(163, 164, 219, 0.13) !important;
     border-top-color: #A9A9D8 !important;
@@ -624,8 +630,6 @@ button {
     background: #E4E3F5;
     color: #686A9E;
 }
-
-/* 다크모드 보정 */
 
 body.dark .schedule-card li.is-current-performance {
     background: rgba(117, 191, 160, 0.12) !important;
@@ -659,8 +663,6 @@ body.dark .schedule-card li.is-next-performance .performance-state-label {
     color: #D0D0F3;
 }
 
-/* 상태 라벨 공통 */
-
 .schedule-card li .performance-state-label {
     margin-left: auto;
     padding: 5px 10px;
@@ -668,8 +670,6 @@ body.dark .schedule-card li.is-next-performance .performance-state-label {
     font: 700 10px 'Noto Sans KR', sans-serif;
     white-space: nowrap;
 }
-
-/* 관리자 모드 */
 
 body.performance-admin-mode .schedule-card li[data-performance] {
     cursor: pointer;
@@ -685,7 +685,7 @@ body.performance-admin-mode .schedule-card li[data-performance]:hover {
 }
 
 /* ==========================================
-   전체 공지 - NEWS STYLE
+   전체 공지
 ========================================== */
 
 .notice-list {
@@ -693,8 +693,6 @@ body.performance-admin-mode .schedule-card li[data-performance]:hover {
     flex-direction: column;
     gap: 16px;
 }
-
-/* 뉴스 기사형 공지 카드 */
 
 .notice-card {
     position: relative;
@@ -745,8 +743,6 @@ body.performance-admin-mode .schedule-card li[data-performance]:hover {
     line-height: 1.9;
 }
 
-/* 공지 세부 정보 */
-
 .notice-detail {
     display: flex;
     flex-wrap: wrap;
@@ -776,8 +772,6 @@ body.performance-admin-mode .schedule-card li[data-performance]:hover {
     font-weight: 700;
 }
 
-/* 먹거리 목록 */
-
 .notice-foods,
 .notice-games {
     display: flex;
@@ -794,8 +788,6 @@ body.performance-admin-mode .schedule-card li[data-performance]:hover {
     font-weight: 600;
 }
 
-/* E-Sports 종목 */
-
 .notice-games span {
     padding: 7px 11px;
     background: var(--hero);
@@ -803,8 +795,6 @@ body.performance-admin-mode .schedule-card li[data-performance]:hover {
     font: 9px 'DM Mono', monospace;
     letter-spacing: .3px;
 }
-
-/* 보물찾기 안내 */
 
 .notice-treasure {
     margin-top: 20px;
@@ -851,8 +841,6 @@ body.performance-admin-mode .schedule-card li[data-performance]:hover {
     font-weight: 800;
 }
 
-/* 공지 다크모드 */
-
 body.dark .notice-games span {
     background: var(--hero);
     color: var(--ink);
@@ -861,6 +849,261 @@ body.dark .notice-games span {
 body.dark .notice-foods span {
     background: var(--surface2);
     color: var(--ink);
+}
+
+/* ==========================================
+   동적 공지 카드
+========================================== */
+
+.notice-card-dynamic {
+    animation: noticeAppear .3s ease;
+}
+
+@keyframes noticeAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.notice-dynamic-content {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.notice-dynamic-date {
+    margin-top: 17px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 10px;
+    color: var(--muted);
+}
+
+/* ==========================================
+   공지 관리자 버튼
+========================================== */
+
+.admin-button-group {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 30px auto 12px;
+    padding: 0 16px;
+}
+
+.performance-admin-button {
+    display: block;
+    width: fit-content;
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: -.2px;
+    opacity: .85;
+    transition: .18s;
+}
+
+.performance-admin-button:hover {
+    opacity: 1;
+    border-color: var(--accent);
+    color: var(--accentdark);
+}
+
+.performance-admin-button.is-logged-in {
+    border-color: var(--accent);
+    color: var(--accentdark);
+    opacity: 1;
+    background: var(--surface2);
+}
+
+.notice-admin-button.is-logged-in {
+    border-color: var(--green);
+    color: var(--green);
+}
+
+/* ==========================================
+   공지 관리자 작성 영역
+========================================== */
+
+.notice-admin-area {
+    margin-bottom: 20px;
+    padding: 25px 28px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    animation: noticeAppear .25s ease;
+}
+
+.notice-admin-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.notice-admin-heading h3 {
+    margin: 7px 0 0;
+    font-size: 20px;
+    letter-spacing: -.7px;
+}
+
+.notice-limit {
+    padding: 8px 12px;
+    background: var(--surface2);
+    color: var(--accentdark);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.notice-write-form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.notice-write-form label {
+    margin-top: 9px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.notice-write-form input,
+.notice-write-form textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    outline: none;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+    transition: border-color .18s;
+}
+
+.notice-write-form input:focus,
+.notice-write-form textarea:focus {
+    border-color: var(--accent);
+}
+
+.notice-write-form textarea {
+    min-height: 130px;
+    resize: vertical;
+    line-height: 1.8;
+}
+
+.notice-write-form input::placeholder,
+.notice-write-form textarea::placeholder {
+    color: var(--muted);
+    opacity: .7;
+}
+
+.notice-write-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.notice-write-count {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.notice-write-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.notice-submit-button,
+.notice-cancel-button {
+    padding: 10px 17px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    transition: .18s;
+}
+
+.notice-submit-button {
+    background: var(--hero);
+    border-color: var(--hero);
+    color: white;
+}
+
+.notice-submit-button:hover:not(:disabled) {
+    background: var(--accentdark);
+    border-color: var(--accentdark);
+}
+
+.notice-cancel-button {
+    background: transparent;
+    color: var(--muted);
+}
+
+.notice-cancel-button:hover {
+    border-color: var(--accent);
+    color: var(--accentdark);
+}
+
+.notice-write-message {
+    min-height: 16px;
+    margin: 5px 0 0;
+    color: var(--red);
+    font-size: 11px;
+}
+
+/* ==========================================
+   공지 수정 / 삭제 버튼
+========================================== */
+
+.notice-admin-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+    margin-top: 17px;
+    padding-top: 13px;
+    border-top: 1px solid var(--line);
+}
+
+.notice-admin-actions button {
+    padding: 7px 13px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: transparent;
+    font-size: 10px;
+    font-weight: 700;
+    transition: .18s;
+}
+
+.notice-edit-button {
+    color: var(--accentdark);
+}
+
+.notice-edit-button:hover {
+    background: var(--surface2);
+    border-color: var(--accent);
+}
+
+.notice-delete-button {
+    color: var(--red);
+}
+
+.notice-delete-button:hover {
+    background: rgba(196, 77, 69, .08);
+    border-color: var(--red);
 }
 
 /* ==========================================
@@ -875,38 +1118,6 @@ footer {
     color: var(--muted);
     font: 9px 'DM Mono', monospace;
     letter-spacing: 1px;
-}
-
-/* ==========================================
-   관리자 로그인 버튼
-========================================== */
-
-.performance-admin-button {
-    display: block;
-    position: static;
-    width: fit-content;
-    margin: 30px auto 12px;
-    padding: 7px 11px;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    background: var(--surface);
-    color: var(--muted);
-    font-size: 10px;
-    letter-spacing: -.2px;
-    opacity: .78;
-    transition: .18s;
-}
-
-.performance-admin-button:hover {
-    opacity: 1;
-    border-color: var(--accent);
-    color: var(--accentdark);
-}
-
-.performance-admin-button.is-logged-in {
-    border-color: var(--accent);
-    color: var(--accentdark);
-    opacity: 1;
 }
 
 /* ==========================================
@@ -1192,14 +1403,21 @@ footer {
         padding: 4px 7px;
     }
 
-    .performance-admin-button {
+    /* 관리자 버튼 */
+
+    .admin-button-group {
+        gap: 7px;
         margin-top: 25px;
         margin-bottom: 10px;
-        padding: 6px 9px;
-        font-size: 9px;
     }
 
-    /* 공지사항 모바일 */
+    .performance-admin-button {
+        padding: 8px 10px;
+        font-size: 9px;
+        text-align: center;
+    }
+
+    /* 공지사항 */
 
     .notice-list {
         gap: 13px;
@@ -1254,5 +1472,38 @@ footer {
 
     .notice-treasure h4 {
         font-size: 14px;
+    }
+
+    /* 공지 관리자 */
+
+    .notice-admin-area {
+        padding: 19px 16px;
+    }
+
+    .notice-admin-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .notice-admin-heading h3 {
+        font-size: 18px;
+    }
+
+    .notice-write-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .notice-write-buttons {
+        width: 100%;
+    }
+
+    .notice-write-buttons button {
+        flex: 1;
+    }
+
+    .notice-admin-actions button {
+        padding: 8px 13px;
     }
 }
